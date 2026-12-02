@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipNest — You Sell. We Fulfill.</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ───────────────── NAV ───────────────── -->
+  <nav class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="#" class="nav__logo">
+        <span class="logo-box">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="7" fill="#FF6B2B"/>
+            <path d="M7 10.5L14 7L21 10.5V17.5L14 21L7 17.5V10.5Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 7V21M7 10.5L21 10.5" stroke="white" stroke-width="1.8"/>
+          </svg>
+        </span>
+        ShipNest
+      </a>
+      <ul class="nav__links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#model">Our Model</a></li>
+        <li><a href="#who">Who we serve</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+      </ul>
+      <div style="display:flex;gap:10px;align-items:center;" id="navAuthArea">
+        <a href="/login.html" class="btn btn--ghost" style="font-size:0.85rem;padding:8px 16px;">Login</a>
+        <a href="#cta" class="btn btn--nav">Get Started Free</a>
+      </div>
+      <button class="nav__burger" id="burger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile" id="mobileMenu">
+      <a href="#how">How it works</a>
+      <a href="#who">Who we serve</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#cta" class="btn btn--primary">Get Started Free</a>
+    </div>
+  </nav>
+
+  <!-- ───────────────── HERO ───────────────── -->
+  <section class="hero" id="hero">
+    <div class="hero__bg-grid"></div>
+    <div class="hero__blob hero__blob--1"></div>
+    <div class="hero__blob hero__blob--2"></div>
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <div class="hero__badge">
+          <span class="badge-dot"></span>
+          Now onboarding sellers in Delhi-NCR
+        </div>
+        <h1 class="hero__heading">
+          You Sell.<br />
+          <span class="text-gradient">We Fulfill.</span>
+        </h1>
+        <p class="hero__sub">
+          ShipNest is a technology-enabled managed fulfillment platform for Instagram &amp; WhatsApp sellers. We coordinate storage, packing, shipping and returns through our partner network — so you get enterprise-grade fulfillment at small-seller prices.
+        </p>
+        <div class="hero__actions">
+          <a href="#cta" class="btn btn--primary btn--lg">Start Free — First 20 Orders on Us</a>
+          <a href="#how" class="btn btn--ghost btn--lg">See How It Works</a>
+        </div>
+        <div class="hero__stats">
+          <div class="stat">
+            <span class="stat__num">12</span>
+            <span class="stat__label">Manual steps eliminated per order</span>
+          </div>
+          <div class="stat__divider"></div>
+          <div class="stat">
+            <span class="stat__num">2–3 hrs</span>
+            <span class="stat__label">Saved per day for sellers</span>
+          </div>
+          <div class="stat__divider"></div>
+          <div class="stat">
+            <span class="stat__num">₹30</span>
+            <span class="stat__label">Starting per-order fee</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero__visual">
+        <div class="hero__logo-card">
+          <div class="hero__logo-glow"></div>
+          <img src="assets/shipnest-logo.jpg" alt="ShipNest — You Sell. We Fulfill." class="hero__logo-img" />
+        </div>
+      </div>
+    </div>
+    <div class="hero__scroll-hint">
+      <span>scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ───────────────── PROBLEM ───────────────── -->
+  <section class="problem section" id="problem">
+    <div class="container">
+      <div class="section-label">The Problem</div>
+      <h2 class="section-heading">Fulfillment becomes a <span class="text-gradient">full-time job</span></h2>
+      <p class="section-sub">Every order triggers 12 manual steps. At 5 orders a day it's manageable. At 30–50, it consumes your entire day.</p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <p>Check order on Instagram / WhatsApp</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <p>Confirm customer's address</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <p>Locate the product in storage</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">04</span>
+          <p>Pack the product securely</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">05</span>
+          <p>Print or write shipping label</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">06</span>
+          <p>Book a courier</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">07</span>
+          <p>Hand parcel to courier</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">08</span>
+          <p>Send tracking info to customer</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">09</span>
+          <p>Monitor delivery status</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">10</span>
+          <p>Answer "Where is my order?" DMs</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">11</span>
+          <p>Handle failed deliveries</p>
+        </div>
+        <div class="step-card step-card--highlight">
+          <span class="step-num">12</span>
+          <p>Manage returns &amp; restock</p>
+        </div>
+      </div>
+      <div class="problem__callout">
+        <div class="callout-icon">💬</div>
+        <blockquote>"I want to spend my time selling and growing my brand, not packing parcels."</blockquote>
+        <cite>— Ananya, 24 · Instagram Jewellery Brand · 15–25 orders/day</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── HOW IT WORKS ───────────────── -->
+  <section class="how section" id="how">
+    <div class="container">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-heading">Four steps. <span class="text-gradient">Zero headaches.</span></h2>
+      <p class="section-sub">Send us your inventory once. Every order after that is coordinated end-to-end by ShipNest — through our warehouse and courier partner network.</p>
+      <div class="how__flow">
+        <div class="flow-step">
+          <div class="flow-icon">🏪</div>
+          <div class="flow-content">
+            <h3>Storage</h3>
+            <p>Send your inventory to a ShipNest partner warehouse. We manage placement, organise stock and sync it live to your seller dashboard.</p>
+          </div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">📦</div>
+          <div class="flow-content">
+            <h3>Packing</h3>
+            <p>Order placed? Our warehouse team picks the right product, packs it to our quality standard and generates a shipping label — in minutes, not hours.</p>
+          </div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🚚</div>
+          <div class="flow-content">
+            <h3>Shipping</h3>
+            <p>We hand the parcel to one of our aggregated courier partners at a negotiated rate. Your customer gets an auto-tracking update. You get one less DM to answer.</p>
+          </div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🔄</div>
+          <div class="flow-content">
+            <h3>Returns</h3>
+            <p>Return arrives at our partner hub. We inspect, update you and restock or redispatch — your shelf count stays accurate.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pipeline">
+        <div class="pipeline__label">Our fulfillment pipeline</div>
+        <div class="pipeline__steps">
+          <div class="pipe-step"><span>📷</span>Scan</div>
+          <div class="pipe-arrow"></div>
+          <div class="pipe-step"><span>🤚</span>Pick</div>
+          <div class="pipe-arrow"></div>
+          <div class="pipe-step"><span>📦</span>Pack</div>
+          <div class="pipe-arrow"></div>
+          <div class="pipe-step"><span>🏷️</span>Label</div>
+          <div class="pipe-arrow"></div>
+          <div class="pipe-step pipe-step--end"><span>🚀</span>Dispatch</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── WHO WE SERVE ───────────────── -->
+  <section class="who section" id="who">
+    <div class="container">
+      <div class="section-label">Who We Serve</div>
+      <h2 class="section-heading">Built for sellers in the <span class="text-gradient">sweet spot</span></h2>
+      <p class="section-sub">Too many orders to DIY comfortably. Too few to justify an enterprise fulfillment contract.</p>
+      <div class="who__grid">
+        <div class="who__persona">
+          <div class="persona-avatar">A</div>
+          <div class="persona-info">
+            <h3>Meet Ananya <span class="persona-age">24</span></h3>
+            <p class="persona-brand">Instagram Jewellery Brand · Delhi-NCR</p>
+            <ul class="persona-facts">
+              <li><span>📦</span> 15–25 orders/day</li>
+              <li><span>🏠</span> Packs everything at home</li>
+              <li><span>⏱️</span> 2–3 hrs/day on fulfillment</li>
+              <li><span>😤</span> Spends time answering "Where is my order?"</li>
+              <li><span>🚀</span> Wants to grow sales, not manage logistics</li>
+            </ul>
+            <div class="persona-quote">"I want to spend my time selling, not packing parcels."</div>
+          </div>
+        </div>
+        <div class="who__categories">
+          <h3>Seller types we work with</h3>
+          <div class="category-grid">
+            <div class="category-pill">💍 Jewellery</div>
+            <div class="category-pill">👕 Clothing</div>
+            <div class="category-pill">🎁 Gifts</div>
+            <div class="category-pill">🕯️ Candles</div>
+            <div class="category-pill">🧴 Beauty</div>
+            <div class="category-pill">🏠 Home Décor</div>
+            <div class="category-pill">🎨 Handmade</div>
+            <div class="category-pill">📱 Accessories</div>
+          </div>
+          <div class="who__platforms">
+            <span class="platform-tag">Instagram</span>
+            <span class="platform-tag">WhatsApp</span>
+            <span class="platform-tag">Shopify</span>
+          </div>
+          <div class="who__range">
+            <div class="range-bar">
+              <div class="range-fill"></div>
+            </div>
+            <div class="range-labels">
+              <span>5 orders/day</span>
+              <span class="range-sweet">Your sweet spot</span>
+              <span>50 orders/day</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── DASHBOARD PREVIEW ───────────────── -->
+  <section class="dashboard section" id="dashboard">
+    <div class="container">
+      <div class="section-label">The Product</div>
+      <h2 class="section-heading">Your orders, <span class="text-gradient">always in view</span></h2>
+      <p class="section-sub">A clean seller dashboard and a powerful admin pipeline — so nothing falls through the cracks.</p>
+      <div class="dash__mockup">
+        <div class="dash__header">
+          <div class="dash__dots"><span></span><span></span><span></span></div>
+          <span class="dash__title">ShipNest Seller Dashboard</span>
+          <span class="dash__user">Ananya's Jewels</span>
+        </div>
+        <div class="dash__body">
+          <div class="dash__sidebar">
+            <div class="sidebar-item sidebar-item--active">📦 Orders</div>
+            <div class="sidebar-item">🗃️ Inventory</div>
+            <div class="sidebar-item">🚚 Shipping</div>
+            <div class="sidebar-item">🔄 Returns</div>
+            <div class="sidebar-item">💰 Billing</div>
+          </div>
+          <div class="dash__main">
+            <div class="dash__kpi-row">
+              <div class="kpi-card">
+                <span class="kpi-val">23</span>
+                <span class="kpi-label">Today's Orders</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-val">18</span>
+                <span class="kpi-label">Shipped</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-val">3</span>
+                <span class="kpi-label">Packing</span>
+              </div>
+              <div class="kpi-card kpi-card--warn">
+                <span class="kpi-val">2</span>
+                <span class="kpi-label">Returns</span>
+              </div>
+            </div>
+            <div class="dash__table">
+              <div class="table-header">
+                <span>Order</span>
+                <span>Customer</span>
+                <span>Items</span>
+                <span>Status</span>
+              </div>
+              <div class="table-row">
+                <span class="order-id">#1021</span>
+                <span>Riya S.</span>
+                <span>Silver Ring ×1</span>
+                <span class="status status--packed">📦 Packed</span>
+              </div>
+              <div class="table-row">
+                <span class="order-id">#1022</span>
+                <span>Priya K.</span>
+                <span>Earrings ×2</span>
+                <span class="status status--shipped">🚚 Shipped</span>
+              </div>
+              <div class="table-row">
+                <span class="order-id">#1023</span>
+                <span>Meera J.</span>
+                <span>Necklace ×1</span>
+                <span class="status status--delivered">✅ Delivered</span>
+              </div>
+              <div class="table-row">
+                <span class="order-id">#1024</span>
+                <span>Aisha R.</span>
+                <span>Bracelet ×1</span>
+                <span class="status status--return">🔄 Return</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── PRICING ───────────────── -->
+  <section class="pricing section" id="pricing">
+    <div class="container">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-heading">Simple, <span class="text-gradient">predictable pricing</span></h2>
+      <p class="section-sub">No hidden fees. No long-term lock-ins. Pay per order or subscribe and save. Shipping billed separately at cost.</p>
+      <div class="pricing__note">⚠️ Illustrative figures — pending seller interviews and cost validation.</div>
+      <div class="pricing__grid">
+        <div class="plan-card">
+          <div class="plan-name">Starter</div>
+          <div class="plan-price">₹999<span>/mo</span></div>
+          <div class="plan-orders">Up to 100 orders</div>
+          <ul class="plan-features">
+            <li>✓ Storage included</li>
+            <li>✓ Pick, pack &amp; label</li>
+            <li>✓ Courier booking</li>
+            <li>✓ Returns handling</li>
+            <li>✓ Seller dashboard</li>
+            <li class="muted">✗ Branded packaging</li>
+          </ul>
+          <a href="#cta" class="btn btn--outline">Get Started</a>
+        </div>
+        <div class="plan-card plan-card--featured">
+          <div class="plan-badge">Most Popular</div>
+          <div class="plan-name">Growth</div>
+          <div class="plan-price">₹2,499<span>/mo</span></div>
+          <div class="plan-orders">Up to 300 orders</div>
+          <ul class="plan-features">
+            <li>✓ Everything in Starter</li>
+            <li>✓ Branded packaging (₹20/order)</li>
+            <li>✓ Priority packing queue</li>
+            <li>✓ WhatsApp support</li>
+            <li>✓ Monthly cost report</li>
+            <li>✓ Free first 20 orders</li>
+          </ul>
+          <a href="#cta" class="btn btn--primary">Get Started Free</a>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">Pro</div>
+          <div class="plan-price">₹4,999<span>/mo</span></div>
+          <div class="plan-orders">Up to 700 orders</div>
+          <ul class="plan-features">
+            <li>✓ Everything in Growth</li>
+            <li>✓ Premium packaging (₹35/order)</li>
+            <li>✓ Dedicated account manager</li>
+            <li>✓ Shopify auto-import</li>
+            <li>✓ Inventory sync</li>
+            <li>✓ Referral programme access</li>
+          </ul>
+          <a href="#cta" class="btn btn--outline">Get Started</a>
+        </div>
+      </div>
+      <div class="pricing__perorder">
+        <span>Just getting started?</span>
+        Pay-per-order at <strong>₹30/order</strong> (storage + packing + fulfillment). Shipping billed separately.
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── OUR MODEL ───────────────── -->
+  <section class="model section" id="model">
+    <div class="container">
+      <div class="section-label">Our Model</div>
+      <h2 class="section-heading">Asset-light. <span class="text-gradient">Technology-enabled.</span></h2>
+      <p class="section-sub">We don't own every warehouse or every van. We manage the entire fulfillment chain through vetted partners — keeping costs low and quality high.</p>
+      <div class="model__grid">
+        <div class="model__diagram">
+          <div class="model-layer model-layer--top">
+            <div class="model-box model-box--seller">
+              <span>🛍️</span>
+              <strong>Sellers</strong>
+              <small>Instagram · WhatsApp · Shopify</small>
+            </div>
+          </div>
+          <div class="model-layer-arrow">↕</div>
+          <div class="model-layer model-layer--mid">
+            <div class="model-box model-box--shipnest">
+              <span>⚡</span>
+              <strong>ShipNest Platform</strong>
+              <small>Onboarding · Dashboard · QC · Billing · Relationships</small>
+            </div>
+          </div>
+          <div class="model-layer-arrow">↕</div>
+          <div class="model-layer model-layer--bottom">
+            <div class="model-box model-box--partner">
+              <span>🏭</span>
+              <strong>Warehouse Partners</strong>
+              <small>Storage · Packing · Returns</small>
+            </div>
+            <div class="model-box model-box--partner">
+              <span>🚛</span>
+              <strong>Courier Network</strong>
+              <small>Aggregated · Negotiated rates</small>
+            </div>
+          </div>
+        </div>
+        <div class="model__pillars">
+          <h3>What ShipNest always controls</h3>
+          <div class="pillar-list">
+            <div class="pillar">
+              <span class="pillar-icon">👥</span>
+              <div>
+                <strong>Seller relationships</strong>
+                <p>We own onboarding, billing and all seller communication — partners never interact with your sellers directly.</p>
+              </div>
+            </div>
+            <div class="pillar">
+              <span class="pillar-icon">📊</span>
+              <div>
+                <strong>Inventory visibility</strong>
+                <p>Real-time stock levels, order status and returns data are always visible to you on your seller dashboard.</p>
+              </div>
+            </div>
+            <div class="pillar">
+              <span class="pillar-icon">✅</span>
+              <div>
+                <strong>Quality control</strong>
+                <p>We set packing standards and inspect returns. Partners operate to our SOPs, not the other way around.</p>
+              </div>
+            </div>
+            <div class="pillar">
+              <span class="pillar-icon">💰</span>
+              <div>
+                <strong>Aggregated buying power</strong>
+                <p>By pooling demand across all sellers, we negotiate courier and warehouse rates no individual small seller could get alone.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="model__principle">
+        <span>📌</span>
+        <p>Our strategy is to <strong>scale customer demand and operational efficiency before scaling fixed assets</strong> — positive contribution margin per order and monthly break-even before any new infrastructure commitment.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── UNIT ECONOMICS ───────────────── -->
+  <section class="economics section" id="economics">
+    <div class="container">
+      <div class="section-label">Unit Economics</div>
+      <h2 class="section-heading">Contribution-positive <span class="text-gradient">from day one</span></h2>
+      <p class="section-sub">Because we partner instead of own, our variable cost per order is low enough to stay profitable at early volumes.</p>
+      <div class="econ__grid">
+        <div class="econ__breakdown">
+          <h3>Per-Order Cost Breakdown <span style="font-size:0.75rem;font-weight:400;color:var(--text-dim);">(illustrative)</span></h3>
+          <div class="cost-bar-row">
+            <span class="cost-label">Packaging</span>
+            <div class="cost-track"><div class="cost-fill" style="width:43%"></div></div>
+            <span class="cost-val">₹10</span>
+          </div>
+          <div class="cost-bar-row">
+            <span class="cost-label">Labour</span>
+            <div class="cost-track"><div class="cost-fill cost-fill--b" style="width:35%"></div></div>
+            <span class="cost-val">₹8</span>
+          </div>
+          <div class="cost-bar-row">
+            <span class="cost-label">Software</span>
+            <div class="cost-track"><div class="cost-fill cost-fill--c" style="width:9%"></div></div>
+            <span class="cost-val">₹2</span>
+          </div>
+          <div class="cost-bar-row">
+            <span class="cost-label">Misc</span>
+            <div class="cost-track"><div class="cost-fill cost-fill--d" style="width:13%"></div></div>
+            <span class="cost-val">₹3</span>
+          </div>
+          <div class="cost-total">Total cost: ₹23 · Revenue: ₹35 · <strong>Contribution: ₹12/order</strong></div>
+          <div style="margin-top:14px;font-size:0.8rem;color:var(--text-dim);line-height:1.6;">
+            Asset-light means no warehouse lease, no owned vans and no large upfront capex — variable costs scale with order volume, not ahead of it.
+          </div>
+        </div>
+        <div class="econ__projection">
+          <h3>Revenue Streams</h3>
+          <div class="proj-card">
+            <div class="proj-row">
+              <span>Monthly subscription</span>
+              <strong>₹999 – ₹4,999</strong>
+            </div>
+            <div class="proj-row">
+              <span>Per-order fulfillment fee</span>
+              <strong>~₹30/order</strong>
+            </div>
+            <div class="proj-row">
+              <span>Storage fee</span>
+              <strong>Per shelf/bin/month</strong>
+            </div>
+            <div class="proj-row">
+              <span>Packaging add-on</span>
+              <strong>₹10 – ₹35/order</strong>
+            </div>
+            <div class="proj-row">
+              <span>Returns management</span>
+              <strong>Included / add-on</strong>
+            </div>
+            <div class="proj-divider"></div>
+            <div class="proj-row proj-row--highlight">
+              <span>Target: 5,000 orders/month</span>
+              <strong>₹60,000 contribution</strong>
+            </div>
+          </div>
+          <p class="proj-note">Break-even = fixed costs (platform, QC, marketing, management) ÷ ₹12 contribution per order. All figures pending interview and pilot validation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── COMPETITION ───────────────── -->
+  <section class="competition section" id="competition">
+    <div class="container">
+      <div class="section-label">Competition</div>
+      <h2 class="section-heading">Why ShipNest <span class="text-gradient">fits better</span></h2>
+      <div class="comp__table">
+        <div class="comp-header comp-row">
+          <span></span>
+          <span>Large Fulfillment</span>
+          <span>Courier Aggregators</span>
+          <span>Local Cos.</span>
+          <span class="comp-us">ShipNest</span>
+        </div>
+        <div class="comp-row">
+          <span class="comp-feature">Storage</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-maybe">~</span>
+          <span class="comp-tick comp-us">✓</span>
+        </div>
+        <div class="comp-row">
+          <span class="comp-feature">Packing</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-maybe">~</span>
+          <span class="comp-tick comp-us">✓</span>
+        </div>
+        <div class="comp-row">
+          <span class="comp-feature">Shipping</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-tick comp-us">✓</span>
+        </div>
+        <div class="comp-row">
+          <span class="comp-feature">Returns</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-maybe">~</span>
+          <span class="comp-tick comp-us">✓</span>
+        </div>
+        <div class="comp-row">
+          <span class="comp-feature">Built for small sellers</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-maybe">~</span>
+          <span class="comp-tick comp-us">✓</span>
+        </div>
+        <div class="comp-row">
+          <span class="comp-feature">Affordable</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-maybe">~</span>
+          <span class="comp-tick comp-us">✓</span>
+        </div>
+        <div class="comp-row">
+          <span class="comp-feature">Simple onboarding</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-maybe">~</span>
+          <span class="comp-tick comp-us">✓</span>
+        </div>
+        <div class="comp-row">
+          <span class="comp-feature">Asset-light / scalable</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-tick">✓</span>
+          <span class="comp-cross">✗</span>
+          <span class="comp-tick comp-us">✓</span>
+        </div>
+      </div>
+      <div class="comp__edge">Our edge: <strong>affordable + simple + asset-light + purpose-built for small sellers</strong></div>
+    </div>
+  </section>
+
+  <!-- ───────────────── TESTIMONIALS ───────────────── -->
+  <section class="testimonials section" id="testimonials">
+    <div class="container">
+      <div class="section-label">What People Say</div>
+      <h2 class="section-heading">Sellers &amp; customers <span class="text-gradient">love ShipNest</span></h2>
+      <p class="section-sub">Real feedback from people who've experienced our fulfillment service.</p>
+      <div class="testimonials__grid" id="testimonialsGrid">
+        <!-- loaded dynamically -->
+        <div class="testi-skeleton"></div>
+        <div class="testi-skeleton"></div>
+        <div class="testi-skeleton"></div>
+      </div>
+      <div class="testimonials__empty" id="testimonialsEmpty" style="display:none;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">💬</div>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px;">No public testimonials yet</p>
+        <p style="font-size:0.85rem;">Be the first — share your experience below ↓</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── FEEDBACK FORM ───────────────── -->
+  <section class="feedback-section section" id="feedback">
+    <div class="container feedback__inner">
+      <div class="feedback__left">
+        <div class="section-label">Share Your Experience</div>
+        <h2 class="section-heading">We want to hear <span class="text-gradient">from you</span></h2>
+        <p class="section-sub" style="margin-bottom:0;">Whether you're a seller or a customer, your feedback helps us get better. Admin personally replies to every submission.</p>
+        <div class="feedback__check">
+          <p>Already submitted? Check if admin has replied:</p>
+          <div class="check-row">
+            <input type="email" id="checkEmail" placeholder="your@email.com"/>
+            <button onclick="checkReply()" class="btn btn--ghost">Check Reply</button>
+          </div>
+          <div id="checkResult"></div>
+        </div>
+      </div>
+      <div class="feedback__right">
+        <div class="feedback-card">
+          <div class="fb-error" id="fbError"></div>
+          <div class="fb-success" id="fbSuccess" style="display:none;">
+            <span>🎉</span>
+            <div>
+              <strong>Feedback received!</strong>
+              <p>Admin will reply to your email shortly.</p>
+            </div>
+          </div>
+          <div id="fbFormWrap">
+            <div class="fb-type-toggle">
+              <button class="fb-type active" id="fbTypeCustomer" onclick="setFbType('customer')">🛍️ Customer</button>
+              <button class="fb-type" id="fbTypeSeller" onclick="setFbType('seller')">🏪 Seller</button>
+            </div>
+            <div class="fb-row">
+              <div class="fb-group">
+                <label>Your name</label>
+                <input type="text" id="fbName" placeholder="Priya Sharma"/>
+              </div>
+              <div class="fb-group">
+                <label>Email address</label>
+                <input type="email" id="fbEmail" placeholder="priya@example.com"/>
+              </div>
+            </div>
+            <div class="fb-group">
+              <label>Rating</label>
+              <div class="star-picker" id="starPicker">
+                <span class="star" data-val="1" onclick="setStar(1)">★</span>
+                <span class="star" data-val="2" onclick="setStar(2)">★</span>
+                <span class="star" data-val="3" onclick="setStar(3)">★</span>
+                <span class="star" data-val="4" onclick="setStar(4)">★</span>
+                <span class="star" data-val="5" onclick="setStar(5)">★</span>
+              </div>
+              <span class="star-label" id="starLabel">Click to rate</span>
+            </div>
+            <div class="fb-group">
+              <label>Your comment</label>
+              <textarea id="fbComment" placeholder="Tell us about your experience with ShipNest…" rows="4"></textarea>
+            </div>
+            <button class="btn btn--primary btn--lg btn--full" onclick="submitFeedback()" id="fbBtn">
+              Submit Feedback →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── CTA ───────────────── -->
+  <section class="cta-section section" id="cta">
+    <div class="cta__blob"></div>
+    <div class="container cta__inner">
+      <h2>Your first 20 orders are <span class="text-gradient">completely free.</span></h2>
+      <p>Tell us a bit about your store and we'll be in touch within 24 hours to onboard you.</p>
+      <div class="cta__perks">
+        <div class="cta-perk">
+          <span class="cta-perk__icon">📦</span>
+          <div>
+            <strong>First 20 orders free</strong>
+            <span>Storage, packing &amp; fulfillment on us</span>
+          </div>
+        </div>
+        <div class="cta-perk__divider"></div>
+        <div class="cta-perk cta-perk--highlight">
+          <span class="cta-perk__icon">🚚</span>
+          <div>
+            <strong>No delivery charges</strong>
+            <span>on your first 3 orders — shipping's on us too</span>
+          </div>
+        </div>
+      </div>
+      <form class="cta__form" id="ctaForm">
+        <div class="form-row">
+          <input type="text" placeholder="Your name" required />
+          <input type="text" placeholder="Brand / Store name" required />
+        </div>
+        <div class="form-row">
+          <input type="tel" placeholder="WhatsApp number" required />
+          <select>
+            <option value="" disabled selected>Orders per day</option>
+            <option>5–10</option>
+            <option>10–20</option>
+            <option>20–35</option>
+            <option>35–50</option>
+            <option>50+</option>
+          </select>
+        </div>
+        <div class="form-row form-row--single">
+          <input type="text" placeholder="What do you sell? (e.g. Jewellery, Candles)" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--lg btn--full">Claim My Free 20 Orders →</button>
+        <p class="cta__fine">Includes zero delivery charges on your first 3 shipments. No credit card required.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ───────────────── FOOTER ───────────────── -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <span class="nav__logo" style="font-size:1.2rem;">
+          <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="7" fill="#FF6B2B"/>
+            <path d="M7 10.5L14 7L21 10.5V17.5L14 21L7 17.5V10.5Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 7V21M7 10.5L21 10.5" stroke="white" stroke-width="1.8"/>
+          </svg>
+          ShipNest
+        </span>
+        <p>You Sell. We Fulfill.</p>
+        <p class="footer__small">IGNITE Entrepreneurship Project · Group 5</p>
+      </div>
+      <div class="footer__links">
+        <a href="#how">How it works</a>
+        <a href="#model">Our Model</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#feedback">Feedback</a>
+        <a href="#cta">Get Started</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>© 2025 ShipNest · Delhi-NCR · All figures are illustrative, pending validation.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/feedback.js"></script>
+  <script>
+    // Update nav if user is already logged in
+    const _token = localStorage.getItem('sn_token');
+    const _user  = JSON.parse(localStorage.getItem('sn_user') || 'null');
+    if (_token && _user) {
+      const area = document.getElementById('navAuthArea');
+      if (area) {
+        const dest = _user.role === 'admin' ? '/admin.html' : '/seller.html';
+        const label = _user.role === 'admin' ? 'Admin Dashboard' : 'My Dashboard';
+        area.innerHTML = `
+          <span style="font-size:0.82rem;color:var(--text-muted);">Hi, ${_user.name}</span>
+          <a href="${dest}" class="btn btn--nav">${label}</a>`;
+      }
+    }
+  </script>
+</body>
+</html>

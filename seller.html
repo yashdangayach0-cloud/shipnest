@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Seller Dashboard — ShipNest</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    body { background: var(--bg); }
+    .dash-layout { display: flex; min-height: 100vh; padding-top: 64px; }
+
+    /* Sidebar */
+    .dash-sidebar {
+      width: 240px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 64px; bottom: 0; left: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      z-index: 10;
+      overflow-y: auto;
+    }
+    .dash-sidebar .brand {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .dash-sidebar .brand h2 { font-size: 1rem; font-weight: 700; }
+    .dash-sidebar .brand p  { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 20px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-item.active { color: var(--orange); background: var(--orange-dim); border-left-color: var(--orange); }
+    .nav-item .icon { font-size: 1.1rem; width: 22px; }
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 8px 0;
+      transition: color var(--transition);
+      background: none;
+      border: none;
+      font-family: inherit;
+      width: 100%;
+    }
+    .logout-btn:hover { color: var(--red); }
+
+    /* Main */
+    .dash-main {
+      flex: 1;
+      margin-left: 240px;
+      padding: 32px;
+      max-width: 1200px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+    .page-sub   { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 28px; }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .stat-card .s-num  { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text); }
+    .stat-card .s-label{ font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; }
+    .stat-card.pending  .s-num { color: var(--yellow); }
+    .stat-card.approved .s-num { color: var(--green); }
+    .stat-card.rejected .s-num { color: var(--red); }
+
+    /* Product cards grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .product-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .product-card .p-img {
+      width: 100%; height: 180px;
+      object-fit: cover;
+      background: var(--bg-card-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--text-dim);
+    }
+    .product-card .p-img img { width: 100%; height: 100%; object-fit: cover; }
+    .product-card .p-body { padding: 16px; }
+    .product-card .p-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+    .product-card .p-cat  { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 10px; }
+    .product-card .p-prices {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+    .product-card .p-prices span { color: var(--text-muted); }
+    .product-card .p-prices strong { color: var(--orange); font-size: 0.95rem; }
+    .admin-price { color: var(--green) !important; }
+    .product-card .p-actions { display: flex; gap: 8px; }
+    .p-actions button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .p-actions .edit-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+    .p-actions .del-btn:hover  { border-color: var(--red); color: var(--red); background: rgba(239,68,68,0.1); }
+
+    /* Status badge */
+    .s-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 8px;
+    }
+    .s-badge.pending  { background: rgba(245,158,11,0.15); color: var(--yellow); }
+    .s-badge.approved { background: rgba(34,197,94,0.15); color: var(--green); }
+    .s-badge.rejected { background: rgba(239,68,68,0.15); color: var(--red); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-2);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 20px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text-dim);
+      background: none;
+      border: none;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group textarea, .form-group select {
+      background: var(--bg);
+      border: 1px solid var(--border-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: var(--transition);
+      -webkit-appearance: none;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,107,43,0.15);
+    }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-group select option { background: var(--bg-card); }
+    .img-preview {
+      width: 100%; height: 160px;
+      border: 2px dashed var(--border-2);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color var(--transition);
+    }
+    .img-preview:hover { border-color: var(--orange); }
+    .img-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .modal-actions { display: flex; gap: 12px; margin-top: 8px; }
+    .modal-actions .btn { flex: 1; justify-content: center; }
+
+    .error-inline {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #EF4444;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .error-inline.show { display: block; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .e-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .empty-state p  { font-size: 0.88rem; }
+
+    .reject-reason {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: #FCA5A5;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .dash-sidebar { display: none; }
+      .dash-main { margin-left: 0; padding: 20px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav -->
+  <nav class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="/" class="nav__logo">
+        <span class="logo-box">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="7" fill="#FF6B2B"/>
+            <path d="M7 10.5L14 7L21 10.5V17.5L14 21L7 17.5V10.5Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 7V21M7 10.5L21 10.5" stroke="white" stroke-width="1.8"/>
+          </svg>
+        </span>
+        ShipNest
+      </a>
+      <span id="navStoreName" style="font-size:0.85rem;color:var(--text-muted);margin-left:auto;margin-right:16px;"></span>
+      <button class="btn btn--ghost" onclick="logout()" style="font-size:0.82rem;padding:8px 14px;">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <div class="brand">
+        <h2 id="sideStoreName">My Store</h2>
+        <p id="sideSellerEmail">seller@email.com</p>
+      </div>
+      <div class="nav-item active" onclick="showPage('overview')" id="nav-overview">
+        <span class="icon">📊</span> Overview
+      </div>
+      <div class="nav-item" onclick="showPage('products')" id="nav-products">
+        <span class="icon">📦</span> My Products
+      </div>
+      <div class="nav-item" onclick="showPage('add')" id="nav-add">
+        <span class="icon">➕</span> Add Product
+      </div>
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="dash-main">
+
+      <!-- OVERVIEW PAGE -->
+      <div class="page active" id="page-overview">
+        <div class="page-title">Overview</div>
+        <div class="page-sub" id="welcomeMsg">Welcome back!</div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="s-num" id="st-total">—</div>
+            <div class="s-label">Total Products</div>
+          </div>
+          <div class="stat-card pending">
+            <div class="s-num" id="st-pending">—</div>
+            <div class="s-label">Pending Review</div>
+          </div>
+          <div class="stat-card approved">
+            <div class="s-num" id="st-approved">—</div>
+            <div class="s-label">Approved & Live</div>
+          </div>
+          <div class="stat-card rejected">
+            <div class="s-num" id="st-rejected">—</div>
+            <div class="s-label">Rejected</div>
+          </div>
+        </div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;">Recent Products</h3>
+        <div class="products-grid" id="recentProducts"></div>
+      </div>
+
+      <!-- MY PRODUCTS PAGE -->
+      <div class="page" id="page-products">
+        <div class="page-title">My Products</div>
+        <div class="page-sub">All products you have submitted</div>
+        <div class="products-grid" id="allProducts"></div>
+      </div>
+
+      <!-- ADD PRODUCT PAGE -->
+      <div class="page" id="page-add">
+        <div class="page-title">Add New Product</div>
+        <div class="page-sub">Submit a product for ShipNest admin review. Admin will set the final price.</div>
+        <div style="max-width:520px;">
+          <div class="error-inline" id="addError"></div>
+          <div class="form-group">
+            <label>Product name *</label>
+            <input type="text" id="addName" placeholder="e.g. Silver Hoop Earrings"/>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="addCategory">
+              <option value="Jewellery">💍 Jewellery</option>
+              <option value="Clothing">👕 Clothing</option>
+              <option value="Gifts">🎁 Gifts</option>
+              <option value="Candles">🕯️ Candles</option>
+              <option value="Beauty">🧴 Beauty</option>
+              <option value="Home Decor">🏠 Home Décor</option>
+              <option value="Handmade">🎨 Handmade</option>
+              <option value="Accessories">📱 Accessories</option>
+              <option value="Other">📦 Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="addDesc" placeholder="Describe your product — material, size, colour, etc."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Your suggested price (₹) *</label>
+            <input type="number" id="addPrice" placeholder="e.g. 499" min="1"/>
+          </div>
+          <div class="form-group">
+            <label>Product image</label>
+            <div class="img-preview" id="addImgPreview" onclick="document.getElementById('addImage').click()">
+              📷
+            </div>
+            <input type="file" id="addImage" accept="image/*" style="display:none" onchange="previewImage(this,'addImgPreview')"/>
+            <small style="color:var(--text-dim);font-size:0.78rem;">Click to upload (max 5MB)</small>
+          </div>
+          <button class="btn btn--primary btn--lg" style="width:100%;justify-content:center;" onclick="submitProduct()" id="addBtn">
+            Submit for Review →
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+      <h2>Edit Product</h2>
+      <div class="error-inline" id="editError"></div>
+      <input type="hidden" id="editId"/>
+      <div class="form-group">
+        <label>Product name *</label>
+        <input type="text" id="editName"/>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="editCategory">
+          <option value="Jewellery">💍 Jewellery</option>
+          <option value="Clothing">👕 Clothing</option>
+          <option value="Gifts">🎁 Gifts</option>
+          <option value="Candles">🕯️ Candles</option>
+          <option value="Beauty">🧴 Beauty</option>
+          <option value="Home Decor">🏠 Home Décor</option>
+          <option value="Handmade">🎨 Handmade</option>
+          <option value="Accessories">📱 Accessories</option>
+          <option value="Other">📦 Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="editDesc"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Your suggested price (₹) *</label>
+        <input type="number" id="editPrice" min="1"/>
+      </div>
+      <div class="form-group">
+        <label>Product image (leave blank to keep current)</label>
+        <div class="img-preview" id="editImgPreview" onclick="document.getElementById('editImage').click()">📷</div>
+        <input type="file" id="editImage" accept="image/*" style="display:none" onchange="previewImage(this,'editImgPreview')"/>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" onclick="closeModal('editModal')">Cancel</button>
+        <button class="btn btn--primary" onclick="updateProduct()" id="editBtn">Save & Resubmit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api';
+    let token = localStorage.getItem('sn_token');
+    let user  = JSON.parse(localStorage.getItem('sn_user') || 'null');
+
+    // Guard
+    if (!token || !user || user.role !== 'seller') {
+      window.location.href = '/login.html';
+    }
+
+    // Set UI names
+    document.getElementById('navStoreName').textContent  = user.store_name || user.name;
+    document.getElementById('sideStoreName').textContent = user.store_name || user.name;
+    document.getElementById('sideSellerEmail').textContent = user.email;
+    document.getElementById('welcomeMsg').textContent    = `Welcome back, ${user.name}! Here's your dashboard.`;
+
+    function authHeader() { return { 'Authorization': `Bearer ${token}` }; }
+
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.getElementById('nav-'  + name).classList.add('active');
+      if (name === 'overview') loadOverview();
+      if (name === 'products') loadAllProducts();
+    }
+
+    function logout() {
+      localStorage.removeItem('sn_token');
+      localStorage.removeItem('sn_user');
+      window.location.href = '/login.html';
+    }
+
+    function previewImage(input, previewId) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const preview = document.getElementById(previewId);
+        preview.innerHTML = `<img src="${e.target.result}" alt="preview"/>`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function statusBadge(status) {
+      const icons = { pending: '⏳', approved: '✅', rejected: '❌' };
+      return `<span class="s-badge ${status}">${icons[status] || ''} ${status.charAt(0).toUpperCase()+status.slice(1)}</span>`;
+    }
+
+    function productCardHTML(p, showActions = true) {
+      const imgSrc = p.image ? `/uploads/products/${p.image}` : null;
+      const imgHTML = imgSrc
+        ? `<div class="p-img"><img src="${imgSrc}" alt="${p.name}" onerror="this.parentElement.innerHTML='📦'"/></div>`
+        : `<div class="p-img">📦</div>`;
+
+      const adminPriceHTML = p.admin_price
+        ? `<span>Admin price: <strong class="admin-price">₹${p.admin_price}</strong></span>`
+        : `<span style="color:var(--text-dim);font-size:0.78rem;">Awaiting admin price</span>`;
+
+      const rejectHTML = p.status === 'rejected' && p.reject_reason
+        ? `<div class="reject-reason">Reason: ${p.reject_reason}</div>` : '';
+
+      const actionsHTML = showActions && p.status !== 'approved' ? `
+        <div class="p-actions">
+          <button class="edit-btn" onclick="openEditModal(${p.id})">✏️ Edit</button>
+          <button class="del-btn"  onclick="deleteProduct(${p.id})">🗑️ Delete</button>
+        </div>` : (showActions ? `
+        <div class="p-actions">
+          <button class="del-btn" onclick="deleteProduct(${p.id})" style="flex:none;width:100%;">🗑️ Delete</button>
+        </div>` : '');
+
+      return `
+        <div class="product-card" id="pcard-${p.id}">
+          ${imgHTML}
+          <div class="p-body">
+            ${statusBadge(p.status)}
+            <div class="p-name">${p.name}</div>
+            <div class="p-cat">${p.category}</div>
+            <div class="p-prices">
+              <span>Your price: <strong>₹${p.seller_price}</strong></span>
+              ${adminPriceHTML}
+            </div>
+            ${rejectHTML}
+            ${actionsHTML}
+          </div>
+        </div>`;
+    }
+
+    async function loadOverview() {
+      const res = await fetch(`${API}/products/seller`, { headers: authHeader() });
+      const products = await res.json();
+      const total    = products.length;
+      const pending  = products.filter(p => p.status === 'pending').length;
+      const approved = products.filter(p => p.status === 'approved').length;
+      const rejected = products.filter(p => p.status === 'rejected').length;
+      document.getElementById('st-total').textContent    = total;
+      document.getElementById('st-pending').textContent  = pending;
+      document.getElementById('st-approved').textContent = approved;
+      document.getElementById('st-rejected').textContent = rejected;
+      const recent = products.slice(0, 4);
+      const container = document.getElementById('recentProducts');
+      if (recent.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">📦</div><h3>No products yet</h3><p>Add your first product to get started.</p></div>`;
+      } else {
+        container.innerHTML = recent.map(p => productCardHTML(p)).join('');
+      }
+    }
+
+    async function loadAllProducts() {
+      const res = await fetch(`${API}/products/seller`, { headers: authHeader() });
+      const products = await res.json();
+      const container = document.getElementById('allProducts');
+      if (products.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">📭</div><h3>No products yet</h3><p>Click "Add Product" to submit your first product.</p></div>`;
+      } else {
+        container.innerHTML = products.map(p => productCardHTML(p)).join('');
+      }
+    }
+
+    async function submitProduct() {
+      const name     = document.getElementById('addName').value.trim();
+      const category = document.getElementById('addCategory').value;
+      const desc     = document.getElementById('addDesc').value.trim();
+      const price    = document.getElementById('addPrice').value;
+      const image    = document.getElementById('addImage').files[0];
+      const btn      = document.getElementById('addBtn');
+      const errEl    = document.getElementById('addError');
+      errEl.classList.remove('show');
+
+      if (!name || !price) { errEl.textContent = 'Product name and price are required'; errEl.classList.add('show'); return; }
+
+      const fd = new FormData();
+      fd.append('name', name);
+      fd.append('category', category);
+      fd.append('description', desc);
+      fd.append('seller_price', price);
+      if (image) fd.append('image', image);
+
+      btn.disabled = true; btn.textContent = 'Submitting…';
+      try {
+        const res  = await fetch(`${API}/products`, { method: 'POST', headers: authHeader(), body: fd });
+        const data = await res.json();
+        if (!res.ok) { errEl.textContent = data.error || 'Failed to submit'; errEl.classList.add('show'); return; }
+        // Reset form
+        document.getElementById('addName').value  = '';
+        document.getElementById('addDesc').value  = '';
+        document.getElementById('addPrice').value = '';
+        document.getElementById('addImage').value = '';
+        document.getElementById('addImgPreview').innerHTML = '📷';
+        showPage('products');
+      } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
+      finally { btn.disabled = false; btn.textContent = 'Submit for Review →'; }
+    }
+
+    async function openEditModal(id) {
+      const res = await fetch(`${API}/products/${id}`, { headers: authHeader() });
+      const p   = await res.json();
+      document.getElementById('editId').value       = id;
+      document.getElementById('editName').value     = p.name;
+      document.getElementById('editCategory').value = p.category;
+      document.getElementById('editDesc').value     = p.description || '';
+      document.getElementById('editPrice').value    = p.seller_price;
+      const preview = document.getElementById('editImgPreview');
+      preview.innerHTML = p.image
+        ? `<img src="/uploads/products/${p.image}" alt="current" style="width:100%;height:100%;object-fit:cover;"/>`
+        : '📷';
+      document.getElementById('editError').classList.remove('show');
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    async function updateProduct() {
+      const id       = document.getElementById('editId').value;
+      const name     = document.getElementById('editName').value.trim();
+      const category = document.getElementById('editCategory').value;
+      const desc     = document.getElementById('editDesc').value.trim();
+      const price    = document.getElementById('editPrice').value;
+      const image    = document.getElementById('editImage').files[0];
+      const btn      = document.getElementById('editBtn');
+      const errEl    = document.getElementById('editError');
+      errEl.classList.remove('show');
+
+      const fd = new FormData();
+      fd.append('name', name);
+      fd.append('category', category);
+      fd.append('description', desc);
+      fd.append('seller_price', price);
+      if (image) fd.append('image', image);
+
+      btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        const res  = await fetch(`${API}/products/${id}`, { method: 'PUT', headers: authHeader(), body: fd });
+        const data = await res.json();
+        if (!res.ok) { errEl.textContent = data.error || 'Update failed'; errEl.classList.add('show'); return; }
+        closeModal('editModal');
+        loadAllProducts();
+      } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
+      finally { btn.disabled = false; btn.textContent = 'Save & Resubmit'; }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this product? This cannot be undone.')) return;
+      const res = await fetch(`${API}/products/${id}`, { method: 'DELETE', headers: authHeader() });
+      if (res.ok) {
+        document.getElementById('pcard-' + id)?.remove();
+        loadOverview();
+      } else {
+        const d = await res.json();
+        alert(d.error || 'Delete failed');
+      }
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // Initial load
+    loadOverview();
+  </script>
+</body>
+</html>

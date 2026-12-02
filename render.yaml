@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: shipnest
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@shipnest.com
+      - key: ADMIN_PASSWORD
+        sync: false

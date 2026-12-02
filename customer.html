@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Portal — ShipNest</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    body { background:var(--bg); }
+    .dash-layout { display:flex; min-height:100vh; padding-top:64px; }
+
+    /* Sidebar */
+    .dash-sidebar {
+      width:230px; background:var(--bg-card); border-right:1px solid var(--border);
+      position:fixed; top:64px; bottom:0; left:0;
+      display:flex; flex-direction:column; padding:20px 0; z-index:10;
+    }
+    .dash-sidebar .brand { padding:0 18px 20px; border-bottom:1px solid var(--border); margin-bottom:12px; }
+    .dash-sidebar .brand h2 { font-size:0.95rem; font-weight:700; }
+    .dash-sidebar .brand p  { font-size:0.76rem; color:var(--text-muted); margin-top:2px; }
+    .nav-item {
+      display:flex; align-items:center; gap:11px; padding:10px 18px;
+      font-size:0.86rem; font-weight:500; color:var(--text-muted);
+      cursor:pointer; transition:var(--transition); border-left:3px solid transparent;
+    }
+    .nav-item:hover { color:var(--text); background:rgba(255,255,255,0.03); }
+    .nav-item.active { color:var(--green); background:rgba(34,197,94,0.08); border-left-color:var(--green); }
+    .nav-item .icon { font-size:1.05rem; width:20px; }
+    .sidebar-bottom { margin-top:auto; padding:14px 18px; border-top:1px solid var(--border); }
+    .logout-btn { display:flex; align-items:center; gap:9px; font-size:0.84rem; color:var(--text-muted); cursor:pointer; background:none; border:none; font-family:inherit; width:100%; padding:6px 0; transition:color var(--transition); }
+    .logout-btn:hover { color:var(--red); }
+
+    .dash-main { flex:1; margin-left:230px; padding:28px 32px; max-width:1200px; }
+    .page { display:none; }
+    .page.active { display:block; }
+    .page-title { font-size:1.4rem; font-weight:800; margin-bottom:4px; }
+    .page-sub   { font-size:0.86rem; color:var(--text-muted); margin-bottom:24px; }
+
+    /* Stats */
+    .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+    .stat-card  { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; }
+    .stat-card .s-num   { font-family:'Sora',sans-serif; font-size:1.8rem; font-weight:800; color:var(--text); }
+    .stat-card .s-label { font-size:0.76rem; color:var(--text-dim); margin-top:3px; }
+    .stat-card.shipped  .s-num { color:var(--blue); }
+    .stat-card.delivered.s-num { color:var(--green); }
+    .stat-card.spent    .s-num { color:var(--orange); }
+
+    /* Product grid */
+    .products-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; }
+    .prod-card {
+      background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
+      overflow:hidden; cursor:pointer; transition:var(--transition);
+    }
+    .prod-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); border-color:var(--green); }
+    .prod-card .pc-img { width:100%; height:180px; object-fit:cover; background:var(--bg-card-2); display:flex; align-items:center; justify-content:center; font-size:3rem; color:var(--text-dim); }
+    .prod-card .pc-img img { width:100%; height:100%; object-fit:cover; }
+    .prod-card .pc-body { padding:14px; }
+    .prod-card .pc-name { font-weight:700; font-size:0.92rem; margin-bottom:3px; }
+    .prod-card .pc-cat  { font-size:0.74rem; color:var(--text-dim); margin-bottom:10px; }
+    .prod-card .pc-price{ font-family:'Sora',sans-serif; font-size:1.2rem; font-weight:800; color:var(--green); margin-bottom:12px; }
+    .prod-card .pc-btn  { width:100%; padding:9px; border-radius:8px; border:none; background:var(--green); color:#fff; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:inherit; transition:var(--transition); }
+    .prod-card .pc-btn:hover { background:#16A34A; }
+
+    /* Category filters */
+    .filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .filter-chip { padding:6px 16px; border-radius:100px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-muted); font-size:0.82rem; font-weight:600; cursor:pointer; transition:var(--transition); }
+    .filter-chip:hover  { border-color:var(--green); color:var(--text); }
+    .filter-chip.active { background:var(--green); border-color:var(--green); color:#fff; }
+
+    /* Order tracking */
+    .order-list { display:flex; flex-direction:column; gap:14px; }
+    .order-card {
+      background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
+      padding:18px 20px; display:flex; align-items:flex-start; gap:16px;
+      transition:var(--transition); cursor:pointer;
+    }
+    .order-card:hover { border-color:var(--border-2); transform:translateX(3px); }
+    .order-img { width:56px; height:56px; border-radius:8px; object-fit:cover; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:1.4rem; border:1px solid var(--border); overflow:hidden; flex-shrink:0; }
+    .order-img img { width:100%; height:100%; object-fit:cover; }
+    .order-info { flex:1; min-width:0; }
+    .order-name { font-weight:700; font-size:0.9rem; margin-bottom:3px; }
+    .order-meta { font-size:0.76rem; color:var(--text-dim); margin-bottom:8px; }
+    .order-price{ font-size:0.9rem; font-weight:700; color:var(--orange); }
+
+    /* Status badge */
+    .s-badge { display:inline-flex; align-items:center; gap:4px; font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:100px; }
+    .s-badge.placed      { background:rgba(100,116,139,0.15); color:#94A3B8; }
+    .s-badge.confirmed   { background:var(--blue-dim); color:var(--blue); }
+    .s-badge.packing     { background:rgba(245,158,11,0.15); color:var(--yellow); }
+    .s-badge.packed      { background:rgba(245,158,11,0.2); color:var(--yellow); }
+    .s-badge.dispatched  { background:rgba(59,130,246,0.2); color:var(--blue); }
+    .s-badge.in_transit  { background:var(--blue-dim); color:var(--blue); }
+    .s-badge.delivered   { background:rgba(34,197,94,0.15); color:var(--green); }
+    .s-badge.returned    { background:rgba(239,68,68,0.15); color:var(--red); }
+
+    /* Tracking timeline */
+    .timeline { margin-top:16px; padding:16px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); }
+    .tl-step { display:flex; gap:14px; padding:10px 0; position:relative; }
+    .tl-step:not(:last-child)::before { content:''; position:absolute; left:12px; top:28px; width:2px; height:calc(100% - 8px); background:var(--border); }
+    .tl-dot { width:26px; height:26px; border-radius:50%; border:2px solid var(--border); background:var(--bg-card); display:flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0; z-index:1; }
+    .tl-dot.done  { border-color:var(--green); background:rgba(34,197,94,0.15); color:var(--green); }
+    .tl-dot.current { border-color:var(--orange); background:var(--orange-dim); color:var(--orange); animation:pulse 2s infinite; }
+    .tl-label { font-size:0.84rem; font-weight:600; color:var(--text-muted); padding-top:4px; }
+    .tl-label.done    { color:var(--text); }
+    .tl-label.current { color:var(--orange); }
+
+    /* Modal */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200; align-items:center; justify-content:center; padding:20px; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--bg-card); border:1px solid var(--border-2); border-radius:var(--radius-lg); padding:32px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; position:relative; }
+    .modal h2 { font-size:1.2rem; font-weight:800; margin-bottom:16px; }
+    .modal-close { position:absolute; top:14px; right:18px; font-size:1.3rem; cursor:pointer; color:var(--text-dim); background:none; border:none; }
+    .modal-close:hover { color:var(--text); }
+    .form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+    .form-group label { font-size:0.8rem; font-weight:600; color:var(--text-muted); }
+    .form-group input, .form-group select, .form-group textarea { background:var(--bg); border:1px solid var(--border-2); border-radius:9px; padding:11px 13px; font-family:inherit; font-size:0.88rem; color:var(--text); outline:none; transition:var(--transition); -webkit-appearance:none; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(34,197,94,0.15); }
+    .form-group input::placeholder, .form-group textarea::placeholder { color:var(--text-dim); }
+    .modal-prod-preview { display:flex; gap:14px; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:18px; }
+    .modal-prod-preview img { width:60px; height:60px; border-radius:8px; object-fit:cover; }
+    .modal-prod-preview .mpp-emoji { width:60px; height:60px; border-radius:8px; background:var(--bg-card-2); display:flex; align-items:center; justify-content:center; font-size:1.8rem; }
+    .modal-prod-preview .mpp-name  { font-weight:700; font-size:0.9rem; }
+    .modal-prod-preview .mpp-price { font-size:1rem; font-weight:800; color:var(--green); }
+    .err-inline { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#EF4444; border-radius:8px; padding:9px 13px; font-size:0.83rem; margin-bottom:12px; display:none; }
+    .err-inline.show { display:block; }
+
+    .empty-state { text-align:center; padding:60px 20px; color:var(--text-muted); }
+    .empty-state .e-icon { font-size:3rem; margin-bottom:14px; }
+    .empty-state h3 { font-size:1rem; font-weight:700; margin-bottom:6px; color:var(--text); }
+
+    @media(max-width:768px){
+      .dash-sidebar { display:none; }
+      .dash-main { margin-left:0; padding:16px 18px; }
+      .stats-row { grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Nav -->
+  <nav class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="/" class="nav__logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="7" fill="#FF6B2B"/>
+          <path d="M7 10.5L14 7L21 10.5V17.5L14 21L7 17.5V10.5Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M14 7V21M7 10.5L21 10.5" stroke="white" stroke-width="1.8"/>
+        </svg>
+        ShipNest
+      </a>
+      <span style="margin-left:10px;font-size:0.72rem;background:rgba(34,197,94,0.1);color:var(--green);padding:3px 10px;border-radius:100px;font-weight:700;">CUSTOMER</span>
+      <span id="navName" style="margin-left:auto;margin-right:14px;font-size:0.82rem;color:var(--text-muted);"></span>
+      <button class="btn btn--ghost" onclick="logout()" style="font-size:0.8rem;padding:7px 13px;">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <aside class="dash-sidebar">
+      <div class="brand">
+        <h2 id="sidebarName">Customer</h2>
+        <p id="sidebarEmail">email</p>
+      </div>
+      <div class="nav-item active" onclick="showPage('home')"    id="nav-home">    <span class="icon">🏠</span> Home </div>
+      <div class="nav-item"        onclick="showPage('shop')"    id="nav-shop">    <span class="icon">🛍️</span> Shop </div>
+      <div class="nav-item"        onclick="showPage('orders')"  id="nav-orders">  <span class="icon">📦</span> My Orders </div>
+      <div class="nav-item"        onclick="showPage('track')"   id="nav-track">   <span class="icon">🗺️</span> Track Order </div>
+      <div class="nav-item"        onclick="showPage('feedback')" id="nav-feedback"><span class="icon">💬</span> Feedback </div>
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+
+      <!-- HOME -->
+      <div class="page active" id="page-home">
+        <div class="page-title">Welcome back, <span id="welcomeName">there</span>! 👋</div>
+        <div class="page-sub">Here's what's happening with your orders today.</div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="s-num" id="st-total">—</div><div class="s-label">Total Orders</div></div>
+          <div class="stat-card shipped" ><div class="s-num" id="st-active">—</div><div class="s-label">In Transit</div></div>
+          <div class="stat-card delivered"><div class="s-num" id="st-delivered">—</div><div class="s-label">Delivered</div></div>
+          <div class="stat-card spent"   ><div class="s-num" id="st-spent">—</div><div class="s-label">Total Spent</div></div>
+        </div>
+        <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:14px;">Recent Orders</h3>
+        <div class="order-list" id="recentOrders"></div>
+        <div style="margin-top:20px;">
+          <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:14px;">Browse Products</h3>
+          <div class="products-grid" id="homeProducts"></div>
+        </div>
+      </div>
+
+      <!-- SHOP -->
+      <div class="page" id="page-shop">
+        <div class="page-title">Shop</div>
+        <div class="page-sub">Browse all available products from ShipNest sellers</div>
+        <div class="filter-row" id="shopFilters">
+          <div class="filter-chip active" onclick="filterShop('all',this)">All</div>
+        </div>
+        <div class="products-grid" id="shopProducts"></div>
+      </div>
+
+      <!-- MY ORDERS -->
+      <div class="page" id="page-orders">
+        <div class="page-title">My Orders</div>
+        <div class="page-sub">Every order you've placed on ShipNest</div>
+        <div class="order-list" id="allOrders"></div>
+      </div>
+
+      <!-- TRACK -->
+      <div class="page" id="page-track">
+        <div class="page-title">Track an Order</div>
+        <div class="page-sub">Enter your order ID to see real-time status</div>
+        <div style="max-width:400px;display:flex;gap:10px;margin-bottom:28px;">
+          <input type="text" id="trackInput" placeholder="Order ID e.g. 7"
+            style="flex:1;background:var(--bg-card);border:1px solid var(--border-2);border-radius:10px;padding:12px 14px;font-family:inherit;font-size:0.9rem;color:var(--text);outline:none;"/>
+          <button onclick="trackOrder()" class="btn btn--primary" style="background:linear-gradient(135deg,var(--green),#16A34A);box-shadow:0 4px 16px rgba(34,197,94,0.3);">Track</button>
+        </div>
+        <div id="trackResult"></div>
+      </div>
+
+      <!-- FEEDBACK -->
+      <div class="page" id="page-feedback">
+        <div class="page-title">Leave Feedback</div>
+        <div class="page-sub">Rate your ShipNest experience. Admin personally replies to every submission.</div>
+        <div style="max-width:520px;">
+          <div class="err-inline" id="fbErr"></div>
+          <div id="fbSuccess" style="display:none;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);border-radius:var(--radius);padding:20px;text-align:center;">
+            <div style="font-size:2rem;margin-bottom:8px;">🎉</div>
+            <strong style="color:var(--green);">Feedback submitted!</strong>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">Admin will reply to your email soon.</p>
+          </div>
+          <div id="fbForm">
+            <div class="form-group"><label>Rating</label>
+              <div id="fbStars" style="display:flex;gap:6px;font-size:1.8rem;">
+                <span style="cursor:pointer;color:var(--border-2);" onclick="setFbStar(1)" onmouseenter="hoverStar(1)" onmouseleave="unhoverStar()">★</span>
+                <span style="cursor:pointer;color:var(--border-2);" onclick="setFbStar(2)" onmouseenter="hoverStar(2)" onmouseleave="unhoverStar()">★</span>
+                <span style="cursor:pointer;color:var(--border-2);" onclick="setFbStar(3)" onmouseenter="hoverStar(3)" onmouseleave="unhoverStar()">★</span>
+                <span style="cursor:pointer;color:var(--border-2);" onclick="setFbStar(4)" onmouseenter="hoverStar(4)" onmouseleave="unhoverStar()">★</span>
+                <span style="cursor:pointer;color:var(--border-2);" onclick="setFbStar(5)" onmouseenter="hoverStar(5)" onmouseleave="unhoverStar()">★</span>
+              </div>
+              <span id="fbStarLabel" style="font-size:0.78rem;color:var(--text-dim);">Click to rate</span>
+            </div>
+            <div class="form-group"><label>Comment</label>
+              <textarea id="fbComment" rows="4" placeholder="Tell us about your ShipNest experience…"></textarea>
+            </div>
+            <button class="btn btn--primary btn--lg" style="width:100%;justify-content:center;background:linear-gradient(135deg,var(--green),#16A34A);box-shadow:0 4px 16px rgba(34,197,94,0.3);" onclick="submitFeedback()" id="fbBtn">
+              Submit Feedback →
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Order modal -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('orderModal')">✕</button>
+      <h2>Place Order</h2>
+      <div class="modal-prod-preview" id="orderPreview"></div>
+      <div class="err-inline" id="orderErr"></div>
+      <input type="hidden" id="orderProductId"/>
+      <input type="hidden" id="orderProductPrice"/>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="orderQty" value="1" min="1" max="99" oninput="updateOrderTotal()"/>
+      </div>
+      <div class="form-group">
+        <label>Delivery address</label>
+        <input type="text" id="orderAddress" placeholder="Street, City, PIN"/>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px;font-size:0.88rem;">
+        Total: <strong id="orderTotal" style="color:var(--green);font-size:1rem;">₹0</strong>
+      </div>
+      <button class="btn btn--primary btn--lg" style="width:100%;justify-content:center;background:linear-gradient(135deg,var(--green),#16A34A);box-shadow:0 4px 16px rgba(34,197,94,0.3);" onclick="placeOrder()" id="placeBtn">
+        Confirm Order →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const API   = '/api';
+    const token = localStorage.getItem('sn_token');
+    const user  = JSON.parse(localStorage.getItem('sn_user') || 'null');
+    if (!token || !user || user.role !== 'customer') window.location.href = '/login.html';
+
+    document.getElementById('navName').textContent      = user.name;
+    document.getElementById('sidebarName').textContent  = user.name;
+    document.getElementById('sidebarEmail').textContent = user.email;
+    document.getElementById('welcomeName').textContent  = user.name.split(' ')[0];
+
+    function auth() { return { 'Authorization': `Bearer ${token}` }; }
+    function logout() { localStorage.clear(); window.location.href = '/login.html'; }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.getElementById('nav-'  + name).classList.add('active');
+      if (name === 'home')    loadHome();
+      if (name === 'shop')    loadShop();
+      if (name === 'orders')  loadOrders();
+    }
+
+    function statusBadge(s) {
+      const labels = { placed:'📋 Placed', confirmed:'✅ Confirmed', packing:'📦 Packing', packed:'📦 Packed', dispatched:'🚀 Dispatched', in_transit:'🚚 In Transit', delivered:'✅ Delivered', returned:'🔄 Returned' };
+      return `<span class="s-badge ${s}">${labels[s] || s}</span>`;
+    }
+
+    function orderCardHTML(o, clickable=true) {
+      const img = o.product_image
+        ? `<div class="order-img"><img src="/uploads/products/${o.product_image}" onerror="this.parentElement.innerHTML='📦'"/></div>`
+        : `<div class="order-img">📦</div>`;
+      return `
+        <div class="order-card" ${clickable ? `onclick="showTrackById(${o.id})"` : ''} >
+          ${img}
+          <div class="order-info">
+            <div class="order-name">${o.product_name}</div>
+            <div class="order-meta">Order #${o.id} · Qty ${o.quantity} · ${formatDate(o.placed_at)}</div>
+            ${statusBadge(o.status)}
+            ${o.tracking_note ? `<div style="font-size:0.76rem;color:var(--text-dim);margin-top:5px;">📌 ${o.tracking_note}</div>` : ''}
+          </div>
+          <div class="order-price">₹${o.total_price}</div>
+        </div>`;
+    }
+
+    async function loadHome() {
+      const [oRes, pRes] = await Promise.all([
+        fetch(`${API}/orders/mine`, { headers: auth() }),
+        fetch(`${API}/products`)
+      ]);
+      const orders   = await oRes.json();
+      const products = await pRes.json();
+
+      const active    = orders.filter(o => ['dispatched','in_transit','packing','packed','confirmed'].includes(o.status)).length;
+      const delivered = orders.filter(o => o.status === 'delivered').length;
+      const spent     = orders.filter(o => o.status !== 'returned').reduce((s,o) => s + o.total_price, 0);
+
+      document.getElementById('st-total').textContent     = orders.length;
+      document.getElementById('st-active').textContent    = active;
+      document.getElementById('st-delivered').textContent = delivered;
+      document.getElementById('st-spent').textContent     = `₹${spent.toFixed(0)}`;
+
+      const rContainer = document.getElementById('recentOrders');
+      const recent = orders.slice(0, 3);
+      rContainer.innerHTML = recent.length
+        ? recent.map(o => orderCardHTML(o)).join('')
+        : `<div class="empty-state"><div class="e-icon">📭</div><h3>No orders yet</h3><p>Visit the Shop to place your first order.</p></div>`;
+
+      const pContainer = document.getElementById('homeProducts');
+      const featured = products.slice(0, 4);
+      pContainer.innerHTML = featured.length
+        ? featured.map(p => prodCardHTML(p)).join('')
+        : '<p style="color:var(--text-dim);font-size:0.85rem;">No products available yet.</p>';
+    }
+
+    let allProducts = [];
+    async function loadShop() {
+      const res = await fetch(`${API}/products`);
+      allProducts = await res.json();
+      // Build category chips
+      const cats = ['all', ...new Set(allProducts.map(p => p.category))];
+      document.getElementById('shopFilters').innerHTML = cats.map((c,i) =>
+        `<div class="filter-chip ${i===0?'active':''}" onclick="filterShop('${c}',this)">${c==='all'?'All':c}</div>`
+      ).join('');
+      renderShopProducts(allProducts);
+    }
+
+    function filterShop(cat, el) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderShopProducts(cat === 'all' ? allProducts : allProducts.filter(p => p.category === cat));
+    }
+
+    function renderShopProducts(list) {
+      const c = document.getElementById('shopProducts');
+      c.innerHTML = list.length ? list.map(p => prodCardHTML(p)).join('')
+        : `<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">🛍️</div><h3>No products</h3><p>Check back soon.</p></div>`;
+    }
+
+    function prodCardHTML(p) {
+      const img = p.image
+        ? `<div class="pc-img"><img src="/uploads/products/${p.image}" onerror="this.parentElement.innerHTML='📦'"/></div>`
+        : `<div class="pc-img">📦</div>`;
+      return `
+        <div class="prod-card">
+          ${img}
+          <div class="pc-body">
+            <div class="pc-name">${p.name}</div>
+            <div class="pc-cat">${p.category}</div>
+            <div class="pc-price">₹${p.admin_price}</div>
+            <button class="pc-btn" onclick="openOrderModal(${JSON.stringify(p).replace(/"/g,'&quot;')})">Buy Now</button>
+          </div>
+        </div>`;
+    }
+
+    async function loadOrders() {
+      const res = await fetch(`${API}/orders/mine`, { headers: auth() });
+      const orders = await res.json();
+      const c = document.getElementById('allOrders');
+      c.innerHTML = orders.length ? orders.map(o => orderCardHTML(o)).join('')
+        : `<div class="empty-state"><div class="e-icon">📭</div><h3>No orders yet</h3><p>Go to Shop to place your first order!</p></div>`;
+    }
+
+    // ── Order flow ─────────────────────────────
+    function openOrderModal(p) {
+      document.getElementById('orderProductId').value    = p.id;
+      document.getElementById('orderProductPrice').value = p.admin_price;
+      document.getElementById('orderQty').value          = 1;
+      document.getElementById('orderAddress').value      = user.address || '';
+      document.getElementById('orderTotal').textContent  = `₹${p.admin_price}`;
+      document.getElementById('orderErr').classList.remove('show');
+      const img = p.image
+        ? `<img src="/uploads/products/${p.image}" onerror="this.src=''"/>`
+        : `<div class="mpp-emoji">📦</div>`;
+      document.getElementById('orderPreview').innerHTML  = `${img}<div><div class="mpp-name">${p.name}</div><div class="mpp-price">₹${p.admin_price} each</div></div>`;
+      document.getElementById('orderModal').classList.add('open');
+    }
+
+    function updateOrderTotal() {
+      const qty   = parseInt(document.getElementById('orderQty').value) || 1;
+      const price = parseFloat(document.getElementById('orderProductPrice').value) || 0;
+      document.getElementById('orderTotal').textContent = `₹${(qty * price).toFixed(0)}`;
+    }
+
+    async function placeOrder() {
+      const product_id = document.getElementById('orderProductId').value;
+      const quantity   = document.getElementById('orderQty').value;
+      const address    = document.getElementById('orderAddress').value.trim();
+      const btn        = document.getElementById('placeBtn');
+      const errEl      = document.getElementById('orderErr');
+      errEl.classList.remove('show');
+      if (!address) { errEl.textContent='Please enter a delivery address'; errEl.classList.add('show'); return; }
+      btn.disabled=true; btn.textContent='Placing…';
+      try {
+        const res  = await fetch(`${API}/orders`, {
+          method:'POST', headers:{...auth(),'Content-Type':'application/json'},
+          body: JSON.stringify({ product_id, quantity, address })
+        });
+        const data = await res.json();
+        if (!res.ok) { errEl.textContent=data.error||'Failed'; errEl.classList.add('show'); return; }
+        closeModal('orderModal');
+        showPage('orders');
+      } catch { errEl.textContent='Server error'; errEl.classList.add('show'); }
+      finally { btn.disabled=false; btn.textContent='Confirm Order →'; }
+    }
+
+    // ── Tracking ───────────────────────────────
+    const STEPS = ['placed','confirmed','packing','packed','dispatched','in_transit','delivered'];
+
+    function showTrackById(id) {
+      document.getElementById('trackInput').value = id;
+      showPage('track');
+      trackOrder();
+    }
+
+    async function trackOrder() {
+      const id = document.getElementById('trackInput').value.trim();
+      const c  = document.getElementById('trackResult');
+      if (!id) { c.innerHTML=`<p style="color:var(--red);font-size:0.84rem;">Please enter an order ID</p>`; return; }
+      c.innerHTML=`<p style="color:var(--text-dim);font-size:0.84rem;">Loading…</p>`;
+      try {
+        const res = await fetch(`${API}/orders/${id}`, { headers: auth() });
+        const o   = await res.json();
+        if (!res.ok) { c.innerHTML=`<p style="color:var(--red);font-size:0.84rem;">${o.error}</p>`; return; }
+        const img = o.product_image
+          ? `<img src="/uploads/products/${o.product_image}" style="width:70px;height:70px;border-radius:10px;object-fit:cover;" onerror="this.style.display='none'"/>`
+          : `<div style="width:70px;height:70px;border-radius:10px;background:var(--bg-card-2);display:flex;align-items:center;justify-content:center;font-size:2rem;">📦</div>`;
+        const isReturn = o.status === 'returned';
+        const steps = isReturn ? [...STEPS, 'returned'] : STEPS;
+        const curIdx = steps.indexOf(o.status);
+        const timeline = steps.map((s,i) => {
+          const cls = i < curIdx ? 'done' : i === curIdx ? 'current' : '';
+          const labels = { placed:'Order Placed',confirmed:'Confirmed',packing:'Packing',packed:'Packed & Labelled',dispatched:'Dispatched',in_transit:'In Transit',delivered:'Delivered 🎉',returned:'Returned' };
+          return `<div class="tl-step"><div class="tl-dot ${cls}">${i <= curIdx ? '✓' : ''}</div><div class="tl-label ${cls}">${labels[s]||s}</div></div>`;
+        }).join('');
+        c.innerHTML = `
+          <div style="background:var(--bg-card);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:24px;max-width:520px;">
+            <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:20px;">
+              ${img}
+              <div>
+                <div style="font-weight:700;font-size:1rem;margin-bottom:4px;">${o.product_name}</div>
+                <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:8px;">Order #${o.id} · Qty ${o.quantity} · ₹${o.total_price}</div>
+                ${statusBadge(o.status)}
+              </div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:6px;">📍 Delivering to: ${o.address}</div>
+            ${o.tracking_note ? `<div style="font-size:0.82rem;color:var(--orange);margin-bottom:14px;background:var(--orange-dim);padding:8px 12px;border-radius:8px;">📌 ${o.tracking_note}</div>` : ''}
+            <div class="timeline">${timeline}</div>
+          </div>`;
+      } catch { c.innerHTML=`<p style="color:var(--red);font-size:0.84rem;">Server error</p>`; }
+    }
+
+    // ── Feedback ───────────────────────────────
+    let fbStar = 0;
+    function setFbStar(v) {
+      fbStar = v;
+      const labels = ['','Poor','Fair','Good','Great','Excellent!'];
+      document.getElementById('fbStarLabel').textContent = labels[v];
+      document.querySelectorAll('#fbStars span').forEach((s,i) => s.style.color = i<v ? '#FF6B2B' : 'var(--border-2)');
+    }
+    function hoverStar(v) { document.querySelectorAll('#fbStars span').forEach((s,i) => s.style.color = i<v ? '#FF8C55' : 'var(--border-2)'); }
+    function unhoverStar() { setFbStar(fbStar); }
+
+    async function submitFeedback() {
+      const comment = document.getElementById('fbComment').value.trim();
+      const btn     = document.getElementById('fbBtn');
+      const errEl   = document.getElementById('fbErr');
+      errEl.classList.remove('show');
+      if (!fbStar)   { errEl.textContent='Please select a rating'; errEl.classList.add('show'); return; }
+      if (!comment)  { errEl.textContent='Please write a comment'; errEl.classList.add('show'); return; }
+      btn.disabled=true; btn.textContent='Submitting…';
+      try {
+        const res = await fetch(`${API}/feedback`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ name:user.name, email:user.email, type:'customer', rating:fbStar, comment })
+        });
+        const data = await res.json();
+        if (!res.ok) { errEl.textContent=data.error||'Failed'; errEl.classList.add('show'); return; }
+        document.getElementById('fbForm').style.display='none';
+        document.getElementById('fbSuccess').style.display='block';
+      } catch { errEl.textContent='Server error'; errEl.classList.add('show'); }
+      finally { btn.disabled=false; btn.textContent='Submit Feedback →'; }
+    }
+
+    function formatDate(str) {
+      if (!str) return '';
+      return new Date(str).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    }
+
+    loadHome();
+  </script>
+</body>
+</html>

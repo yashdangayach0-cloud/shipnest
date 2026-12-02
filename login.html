@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — ShipNest</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    body { min-height:100vh; display:flex; flex-direction:column; background:var(--bg); }
+
+    .auth-page {
+      flex:1; display:flex; align-items:center; justify-content:center;
+      padding:100px 24px 60px; position:relative; overflow:hidden;
+    }
+    .auth-blob {
+      position:absolute; width:600px; height:600px;
+      background:radial-gradient(circle, rgba(255,107,43,0.1) 0%, transparent 70%);
+      top:50%; left:50%; transform:translate(-50%,-50%);
+      border-radius:50%; pointer-events:none;
+    }
+
+    /* Role selector */
+    .role-selector {
+      display:flex; gap:0; margin-bottom:32px;
+      background:var(--bg); border:1px solid var(--border);
+      border-radius:14px; padding:5px; position:relative; z-index:1;
+    }
+    .role-btn {
+      flex:1; display:flex; flex-direction:column; align-items:center;
+      gap:6px; padding:14px 10px; border-radius:10px; cursor:pointer;
+      border:none; background:transparent; font-family:'Inter',sans-serif;
+      transition:var(--transition);
+    }
+    .role-btn .r-icon { font-size:1.5rem; }
+    .role-btn .r-label { font-size:0.78rem; font-weight:700; color:var(--text-dim); letter-spacing:0.04em; }
+    .role-btn .r-desc  { font-size:0.68rem; color:var(--text-dim); }
+    .role-btn.active   { background:var(--bg-card); box-shadow:0 2px 12px rgba(0,0,0,0.3); }
+    .role-btn.active.customer .r-label { color:var(--green); }
+    .role-btn.active.seller   .r-label { color:var(--orange); }
+    .role-btn.active.admin    .r-label { color:var(--blue); }
+
+    .auth-card {
+      position:relative; z-index:1;
+      background:var(--bg-card); border:1px solid var(--border-2);
+      border-radius:var(--radius-lg); padding:40px 40px 44px;
+      width:100%; max-width:460px; box-shadow:var(--shadow-lg);
+    }
+    .auth-logo {
+      display:flex; align-items:center; gap:10px;
+      font-family:'Sora',sans-serif; font-weight:700; font-size:1.15rem;
+      text-decoration:none; color:var(--text); margin-bottom:28px;
+    }
+
+    /* Portal banner */
+    .portal-banner {
+      border-radius:10px; padding:12px 16px; margin-bottom:24px;
+      display:flex; align-items:center; gap:12px;
+      border:1px solid;
+    }
+    .portal-banner .pb-icon { font-size:1.6rem; }
+    .portal-banner .pb-title { font-weight:700; font-size:0.92rem; display:block; }
+    .portal-banner .pb-desc  { font-size:0.78rem; }
+    .portal-banner.customer { background:rgba(34,197,94,0.07); border-color:rgba(34,197,94,0.25); color:var(--green); }
+    .portal-banner.customer .pb-desc { color:rgba(34,197,94,0.7); }
+    .portal-banner.seller   { background:var(--orange-dim); border-color:rgba(255,107,43,0.3); color:var(--orange); }
+    .portal-banner.seller .pb-desc   { color:rgba(255,107,43,0.7); }
+    .portal-banner.admin    { background:var(--blue-dim); border-color:rgba(59,130,246,0.3); color:var(--blue); }
+    .portal-banner.admin .pb-desc    { color:rgba(59,130,246,0.7); }
+
+    /* Tab switcher inside card */
+    .auth-tabs {
+      display:flex; gap:0; background:var(--bg); border:1px solid var(--border);
+      border-radius:10px; padding:4px; margin-bottom:24px;
+    }
+    .auth-tab {
+      flex:1; padding:9px; text-align:center; font-size:0.86rem; font-weight:600;
+      color:var(--text-muted); cursor:pointer; border-radius:8px; transition:var(--transition);
+    }
+    .auth-tab.active { color:#fff; }
+    .auth-tab.active.customer { background:var(--green); box-shadow:0 2px 10px rgba(34,197,94,0.35); }
+    .auth-tab.active.seller   { background:var(--orange); box-shadow:0 2px 10px rgba(255,107,43,0.4); }
+    .auth-tab.active.admin    { background:var(--blue);   box-shadow:0 2px 10px rgba(59,130,246,0.35); }
+
+    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .form-group label { font-size:0.8rem; font-weight:600; color:var(--text-muted); }
+    .form-group input, .form-group select {
+      background:var(--bg); border:1px solid var(--border-2);
+      border-radius:10px; padding:12px 14px;
+      font-family:'Inter',sans-serif; font-size:0.9rem; color:var(--text);
+      outline:none; transition:var(--transition); -webkit-appearance:none;
+    }
+    .form-group input:focus { border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,107,43,0.15); }
+    .form-group input::placeholder { color:var(--text-dim); }
+
+    .auth-btn {
+      width:100%; margin-top:6px; padding:13px; font-size:0.98rem;
+      border-radius:12px; cursor:pointer; border:none;
+      font-family:'Inter',sans-serif; font-weight:700;
+      transition:var(--transition);
+    }
+    .auth-btn:hover   { transform:translateY(-2px); }
+    .auth-btn:disabled{ opacity:0.6; transform:none; cursor:not-allowed; }
+    .auth-btn.customer{ background:linear-gradient(135deg,#22C55E,#16A34A); color:#fff; box-shadow:0 4px 20px rgba(34,197,94,0.35); }
+    .auth-btn.seller  { background:linear-gradient(135deg,#FF6B2B,#FF4500); color:#fff; box-shadow:0 4px 20px rgba(255,107,43,0.4); }
+    .auth-btn.admin   { background:linear-gradient(135deg,#3B82F6,#1D4ED8); color:#fff; box-shadow:0 4px 20px rgba(59,130,246,0.35); }
+
+    .auth-switch { text-align:center; margin-top:18px; font-size:0.86rem; color:var(--text-muted); }
+    .auth-switch a { font-weight:600; }
+    .auth-switch a.customer { color:var(--green); }
+    .auth-switch a.seller   { color:var(--orange); }
+
+    .msg { border-radius:8px; padding:10px 14px; font-size:0.84rem; margin-bottom:14px; display:none; }
+    .msg.show { display:block; }
+    .msg.error   { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#EF4444; }
+    .msg.success { background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); color:#22C55E; }
+
+    .admin-hint {
+      background:var(--blue-dim); border:1px solid rgba(59,130,246,0.25);
+      border-radius:8px; padding:10px 14px; font-size:0.78rem; color:#93C5FD;
+      margin-bottom:18px; text-align:center; line-height:1.5;
+    }
+
+    .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media(max-width:480px){ .form-row-2{ grid-template-columns:1fr; } .auth-card{ padding:28px 20px 36px; } }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav__inner">
+      <a href="/" class="nav__logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="7" fill="#FF6B2B"/>
+          <path d="M7 10.5L14 7L21 10.5V17.5L14 21L7 17.5V10.5Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M14 7V21M7 10.5L21 10.5" stroke="white" stroke-width="1.8"/>
+        </svg>
+        ShipNest
+      </a>
+    </div>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-blob"></div>
+    <div class="auth-card">
+
+      <a href="/" class="auth-logo">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="7" fill="#FF6B2B"/>
+          <path d="M7 10.5L14 7L21 10.5V17.5L14 21L7 17.5V10.5Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M14 7V21M7 10.5L21 10.5" stroke="white" stroke-width="1.8"/>
+        </svg>
+        ShipNest
+      </a>
+
+      <!-- Role selector -->
+      <div class="role-selector">
+        <button class="role-btn customer active" onclick="setRole('customer')">
+          <span class="r-icon">🛍️</span>
+          <span class="r-label">CUSTOMER</span>
+          <span class="r-desc">Track orders</span>
+        </button>
+        <button class="role-btn seller" onclick="setRole('seller')">
+          <span class="r-icon">🏪</span>
+          <span class="r-label">SELLER</span>
+          <span class="r-desc">Manage products</span>
+        </button>
+        <button class="role-btn admin" onclick="setRole('admin')">
+          <span class="r-icon">⚙️</span>
+          <span class="r-label">ADMIN</span>
+          <span class="r-desc">Operations</span>
+        </button>
+      </div>
+
+      <!-- Portal banner -->
+      <div class="portal-banner customer" id="portalBanner">
+        <span class="pb-icon">🛍️</span>
+        <div>
+          <span class="pb-title">Customer Portal</span>
+          <span class="pb-desc">Browse products, place orders and track deliveries</span>
+        </div>
+      </div>
+
+      <!-- Login / Register tabs -->
+      <div class="auth-tabs" id="authTabs">
+        <div class="auth-tab active customer" id="tabLogin" onclick="switchTab('login')">Login</div>
+        <div class="auth-tab customer" id="tabRegister" onclick="switchTab('register')">Register</div>
+      </div>
+
+      <div class="msg error"   id="errMsg"></div>
+      <div class="msg success" id="okMsg"></div>
+
+      <!-- ADMIN: only login, no register -->
+      <div id="adminHint" class="admin-hint" style="display:none;">
+        Admin access is pre-configured.<br/>
+        Email: <strong>admin@shipnest.com</strong> &nbsp;·&nbsp; Password: <strong>admin123</strong>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="formLogin">
+        <div class="form-group">
+          <label>Email address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+        <button class="auth-btn customer" id="loginBtn" onclick="handleLogin()">Log In</button>
+        <div class="auth-switch" id="loginSwitch">
+          Don't have an account?
+          <a href="#" class="customer" onclick="switchTab('register')">Register here</a>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="formRegister" style="display:none;">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Full name *</label>
+            <input type="text" id="regName" placeholder="Your name"/>
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="regEmail" placeholder="you@example.com"/>
+          </div>
+        </div>
+        <div class="form-group" id="storeNameGroup" style="display:none;">
+          <label>Store / Brand name</label>
+          <input type="text" id="regStore" placeholder="e.g. Ananya's Jewels"/>
+        </div>
+        <div class="form-group">
+          <label>Phone / WhatsApp</label>
+          <input type="tel" id="regPhone" placeholder="+91 98765 43210"/>
+        </div>
+        <div class="form-group" id="addressGroup">
+          <label>Delivery address</label>
+          <input type="text" id="regAddress" placeholder="Street, City, PIN"/>
+        </div>
+        <div class="form-group">
+          <label>Password <span style="color:var(--text-dim);font-weight:400;">(min 6 chars)</span></label>
+          <input type="password" id="regPassword" placeholder="••••••••"/>
+        </div>
+        <button class="auth-btn customer" id="registerBtn" onclick="handleRegister()">Create Account</button>
+        <div class="auth-switch">
+          Already have an account?
+          <a href="#" class="customer" onclick="switchTab('login')">Log in</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const API = '/api';
+    let currentRole = 'customer';
+
+    // Redirect if already logged in
+    const _t = localStorage.getItem('sn_token');
+    const _u = JSON.parse(localStorage.getItem('sn_user') || 'null');
+    if (_t && _u) redirectRole(_u.role);
+
+    const PORTAL_INFO = {
+      customer: { icon:'🛍️', title:'Customer Portal',  desc:'Browse products, place orders and track deliveries',         color:'customer' },
+      seller:   { icon:'🏪', title:'Seller Portal',    desc:'Submit products, manage inventory and view your earnings',    color:'seller'   },
+      admin:    { icon:'⚙️', title:'Admin Portal',     desc:'Manage orders, dispatch, pricing and platform analytics',     color:'admin'    },
+    };
+
+    function setRole(role) {
+      currentRole = role;
+      // Role buttons
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.role-btn.${role}`).classList.add('active');
+      // Banner
+      const info = PORTAL_INFO[role];
+      const banner = document.getElementById('portalBanner');
+      banner.className = `portal-banner ${info.color}`;
+      banner.innerHTML = `<span class="pb-icon">${info.icon}</span><div><span class="pb-title">${info.title}</span><span class="pb-desc">${info.desc}</span></div>`;
+      // Tabs colour
+      document.querySelectorAll('.auth-tab').forEach(t => { t.className = `auth-tab ${t.id==='tabLogin'?'active':''} ${info.color}`; });
+      // Login button
+      document.getElementById('loginBtn').className    = `auth-btn ${info.color}`;
+      document.getElementById('registerBtn').className = `auth-btn ${info.color}`;
+      // Links colour
+      document.querySelectorAll('.auth-switch a').forEach(a => a.className = info.color);
+      // Admin: hide register tab, show hint
+      const isAdmin = role === 'admin';
+      document.getElementById('tabRegister').style.display = isAdmin ? 'none' : '';
+      document.getElementById('adminHint').style.display   = isAdmin ? 'block' : 'none';
+      document.getElementById('loginSwitch').style.display = isAdmin ? 'none' : '';
+      // Seller: show store name; Customer/Admin: hide it. Address only for customer.
+      document.getElementById('storeNameGroup').style.display = role === 'seller' ? '' : 'none';
+      document.getElementById('addressGroup').style.display   = role === 'customer' ? '' : 'none';
+      // If on register and switched to admin, go to login
+      if (isAdmin) switchTab('login');
+      clearMsgs();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+      document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+      document.getElementById('formLogin').style.display    = tab==='login'    ? 'block' : 'none';
+      document.getElementById('formRegister').style.display = tab==='register' ? 'block' : 'none';
+      clearMsgs();
+    }
+
+    function showErr(m)  { const e=document.getElementById('errMsg'); e.textContent=m; e.classList.add('show'); document.getElementById('okMsg').classList.remove('show'); }
+    function showOk(m)   { const e=document.getElementById('okMsg');  e.textContent=m; e.classList.add('show'); document.getElementById('errMsg').classList.remove('show'); }
+    function clearMsgs() { document.getElementById('errMsg').classList.remove('show'); document.getElementById('okMsg').classList.remove('show'); }
+
+    function redirectRole(role) {
+      const map = { admin:'admin.html', seller:'seller.html', customer:'customer.html' };
+      window.location.href = '/' + (map[role] || 'customer.html');
+    }
+
+    async function handleLogin() {
+      const email    = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn      = document.getElementById('loginBtn');
+      if (!email || !password) return showErr('Please fill in both fields');
+      btn.disabled = true; btn.textContent = 'Logging in…';
+      try {
+        const res  = await fetch(`${API}/auth/login`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showErr(data.error || 'Login failed');
+        // Role mismatch guard
+        if (data.user.role !== currentRole) {
+          return showErr(`This account is a ${data.user.role}. Please select the correct portal above.`);
+        }
+        localStorage.setItem('sn_token', data.token);
+        localStorage.setItem('sn_user',  JSON.stringify(data.user));
+        showOk('Login successful! Redirecting…');
+        setTimeout(() => redirectRole(data.user.role), 600);
+      } catch { showErr('Server error — is the server running?'); }
+      finally { btn.disabled=false; btn.textContent='Log In'; }
+    }
+
+    async function handleRegister() {
+      const name     = document.getElementById('regName').value.trim();
+      const email    = document.getElementById('regEmail').value.trim();
+      const store    = document.getElementById('regStore').value.trim();
+      const phone    = document.getElementById('regPhone').value.trim();
+      const address  = document.getElementById('regAddress').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const btn      = document.getElementById('registerBtn');
+      if (!name || !email || !password) return showErr('Name, email and password are required');
+      btn.disabled = true; btn.textContent = 'Creating account…';
+      try {
+        const res  = await fetch(`${API}/auth/register`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ name, email, password, store_name:store, phone, address, role:currentRole })
+        });
+        const data = await res.json();
+        if (!res.ok) return showErr(data.error || 'Registration failed');
+        localStorage.setItem('sn_token', data.token);
+        localStorage.setItem('sn_user',  JSON.stringify(data.user));
+        showOk('Account created! Redirecting…');
+        setTimeout(() => redirectRole(data.user.role), 600);
+      } catch { showErr('Server error — is the server running?'); }
+      finally { btn.disabled=false; btn.textContent='Create Account'; }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      document.getElementById('tabLogin').classList.contains('active') ? handleLogin() : handleRegister();
+    });
+
+    // Boot with customer role
+    setRole('customer');
+  </script>
+</body>
+</html>

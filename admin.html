@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — ShipNest</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    body { background: var(--bg); }
+    .dash-layout { display: flex; min-height: 100vh; padding-top: 64px; }
+
+    .dash-sidebar {
+      width: 240px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 64px; bottom: 0; left: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      z-index: 10;
+    }
+    .dash-sidebar .brand {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .dash-sidebar .brand h2 { font-size: 1rem; font-weight: 700; color: var(--orange); }
+    .dash-sidebar .brand p  { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 20px; font-size: 0.88rem; font-weight: 500;
+      color: var(--text-muted); cursor: pointer;
+      transition: var(--transition); border-left: 3px solid transparent;
+    }
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-item.active { color: var(--orange); background: var(--orange-dim); border-left-color: var(--orange); }
+    .nav-item .icon  { font-size: 1.1rem; width: 22px; }
+    .nav-item .badge {
+      margin-left: auto;
+      background: var(--orange);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 100px;
+      min-width: 20px;
+      text-align: center;
+    }
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.85rem; color: var(--text-muted); cursor: pointer;
+      padding: 8px 0; transition: color var(--transition);
+      background: none; border: none; font-family: inherit; width: 100%;
+    }
+    .logout-btn:hover { color: var(--red); }
+
+    .dash-main { flex: 1; margin-left: 240px; padding: 32px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+    .page-sub   { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 28px; }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .stat-card .s-num   { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text); }
+    .stat-card .s-label { font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; }
+    .stat-card.pending  .s-num { color: var(--yellow); }
+    .stat-card.approved .s-num { color: var(--green); }
+    .stat-card.rejected .s-num { color: var(--red); }
+    .stat-card.sellers  .s-num { color: var(--blue); }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: 8px 18px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-tab:hover   { border-color: var(--orange); color: var(--text); }
+    .filter-tab.active  { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+    /* Products table */
+    .admin-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .admin-table-header {
+      display: grid;
+      grid-template-columns: 60px 2fr 1fr 110px 110px 110px 180px;
+      padding: 12px 20px;
+      background: var(--bg-card-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      gap: 12px;
+      align-items: center;
+    }
+    .admin-row {
+      display: grid;
+      grid-template-columns: 60px 2fr 1fr 110px 110px 110px 180px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      align-items: center;
+      transition: background var(--transition);
+    }
+    .admin-row:last-child { border-bottom: none; }
+    .admin-row:hover { background: var(--bg-card-2); }
+    .row-img {
+      width: 48px; height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .row-img img { width: 100%; height: 100%; object-fit: cover; }
+    .row-name   { font-weight: 600; font-size: 0.9rem; }
+    .row-seller { font-size: 0.78rem; color: var(--text-dim); margin-top: 2px; }
+    .row-seller-name { font-size: 0.85rem; color: var(--text-muted); }
+    .row-price  { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+
+    .s-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 100px;
+    }
+    .s-badge.pending  { background: rgba(245,158,11,0.15); color: var(--yellow); }
+    .s-badge.approved { background: rgba(34,197,94,0.15); color: var(--green); }
+    .s-badge.rejected { background: rgba(239,68,68,0.15); color: var(--red); }
+
+    .row-actions { display: flex; gap: 6px; }
+    .row-actions button {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .approve-btn:hover { border-color: var(--green); color: var(--green); background: rgba(34,197,94,0.1); }
+    .reject-btn:hover  { border-color: var(--red);   color: var(--red);   background: rgba(239,68,68,0.1); }
+    .view-btn:hover    { border-color: var(--orange); color: var(--orange); background: var(--orange-dim); }
+
+    /* Sellers table */
+    .sellers-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .sellers-header {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
+      padding: 12px 20px;
+      background: var(--bg-card-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-dim);
+      gap: 12px;
+    }
+    .seller-row {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px; align-items: center;
+      transition: background var(--transition);
+    }
+    .seller-row:last-child { border-bottom: none; }
+    .seller-row:hover { background: var(--bg-card-2); }
+    .seller-avatar {
+      width: 36px; height: 36px;
+      background: var(--orange-dim);
+      border: 1px solid rgba(255,107,43,0.3);
+      border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem; color: var(--orange);
+      margin-right: 10px;
+    }
+    .seller-name-cell { display: flex; align-items: center; }
+
+    /* Approve modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border-2);
+      border-radius: var(--radius-lg); padding: 36px;
+      width: 100%; max-width: 480px; position: relative;
+    }
+    .modal h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; }
+    .modal-close {
+      position: absolute; top: 16px; right: 20px;
+      font-size: 1.4rem; cursor: pointer; color: var(--text-dim);
+      background: none; border: none; line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+    .product-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px; margin-bottom: 20px;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .product-preview img {
+      width: 70px; height: 70px; border-radius: 8px; object-fit: cover;
+    }
+    .product-preview .pp-info h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+    .product-preview .pp-info p  { font-size: 0.82rem; color: var(--text-muted); }
+    .pp-emoji { width: 70px; height: 70px; border-radius: 8px; background: var(--bg-card-2); display:flex; align-items:center;justify-content:center; font-size:2rem; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group textarea {
+      background: var(--bg-card-2); border: 1px solid var(--border-2);
+      border-radius: 10px; padding: 12px 14px;
+      font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--text); outline: none;
+      transition: var(--transition);
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,107,43,0.15);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .modal-actions { display: flex; gap: 12px; margin-top: 8px; }
+    .modal-actions .btn { flex: 1; justify-content: center; }
+    .btn--danger {
+      background: rgba(239,68,68,0.15); color: var(--red);
+      border: 1px solid rgba(239,68,68,0.3);
+    }
+    .btn--danger:hover { background: rgba(239,68,68,0.3); }
+
+    .error-inline {
+      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+      color: #EF4444; border-radius: 8px; padding: 10px 14px;
+      font-size: 0.85rem; margin-bottom: 16px; display: none;
+    }
+    .error-inline.show { display: block; }
+
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--text-muted);
+    }
+    .empty-state .e-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+
+    /* View product modal */
+    .view-modal .product-full-img {
+      width: 100%; max-height: 240px; object-fit: cover;
+      border-radius: var(--radius); margin-bottom: 16px;
+    }
+    .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row span { color: var(--text-muted); }
+    .detail-row strong { color: var(--text); }
+
+    @media (max-width: 1100px) {
+      .admin-table-header, .admin-row { grid-template-columns: 60px 2fr 1fr 100px 100px 160px; }
+      .admin-table-header > *:nth-child(5), .admin-row > *:nth-child(5) { display: none; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .dash-sidebar { display: none; }
+      .dash-main { margin-left: 0; padding: 20px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .admin-table-header, .admin-row { grid-template-columns: 50px 1fr 100px 140px; }
+      .admin-table-header > *:nth-child(3),
+      .admin-table-header > *:nth-child(4),
+      .admin-row > *:nth-child(3),
+      .admin-row > *:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <a href="/" class="nav__logo">
+        <span class="logo-box">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="7" fill="#FF6B2B"/>
+            <path d="M7 10.5L14 7L21 10.5V17.5L14 21L7 17.5V10.5Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 7V21M7 10.5L21 10.5" stroke="white" stroke-width="1.8"/>
+          </svg>
+        </span>
+        ShipNest
+      </a>
+      <span style="margin-left:12px;font-size:0.75rem;background:var(--orange-dim);color:var(--orange);padding:3px 10px;border-radius:100px;font-weight:700;">ADMIN</span>
+      <button class="btn btn--ghost" onclick="logout()" style="margin-left:auto;font-size:0.82rem;padding:8px 14px;">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <div class="brand">
+        <h2>Admin Panel</h2>
+        <p>ShipNest HQ</p>
+      </div>
+      <div class="nav-item active" onclick="showPage('overview')" id="nav-overview">
+        <span class="icon">📊</span> Overview
+      </div>
+      <div class="nav-item" onclick="showPage('pending')" id="nav-pending">
+        <span class="icon">⏳</span> Pending Review
+        <span class="badge" id="pendingBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('all')" id="nav-all">
+        <span class="icon">📦</span> All Products
+      </div>
+      <div class="nav-item" onclick="showPage('sellers')" id="nav-sellers">
+        <span class="icon">👤</span> Sellers
+      </div>
+      <div class="nav-item" onclick="showPage('orders')" id="nav-orders">
+        <span class="icon">🚚</span> Orders
+        <span class="badge" id="ordersBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('analytics')" id="nav-analytics">
+        <span class="icon">📈</span> Analytics
+      </div>
+      <div class="nav-item" onclick="showPage('feedback')" id="nav-feedback">
+        <span class="icon">💬</span> Feedback
+        <span class="badge" id="feedbackBadge">0</span>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+
+      <!-- OVERVIEW -->
+      <div class="page active" id="page-overview">
+        <div class="page-title">Admin Overview</div>
+        <div class="page-sub">Your ShipNest platform at a glance</div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="s-num" id="st-total">—</div>
+            <div class="s-label">Total Products</div>
+          </div>
+          <div class="stat-card pending">
+            <div class="s-num" id="st-pending">—</div>
+            <div class="s-label">Pending Review</div>
+          </div>
+          <div class="stat-card approved">
+            <div class="s-num" id="st-approved">—</div>
+            <div class="s-label">Approved & Live</div>
+          </div>
+          <div class="stat-card rejected">
+            <div class="s-num" id="st-rejected">—</div>
+            <div class="s-label">Rejected</div>
+          </div>
+          <div class="stat-card sellers">
+            <div class="s-num" id="st-sellers">—</div>
+            <div class="s-label">Registered Sellers</div>
+          </div>
+        </div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--yellow);">⏳ Needs Your Attention — Pending Products</h3>
+        <div id="overviewPending"></div>
+      </div>
+
+      <!-- PENDING -->
+      <div class="page" id="page-pending">
+        <div class="page-title">Pending Review</div>
+        <div class="page-sub">Review each product, set your final price, then approve or reject.</div>
+        <div id="pendingList"></div>
+      </div>
+
+      <!-- ALL PRODUCTS -->
+      <div class="page" id="page-all">
+        <div class="page-title">All Products</div>
+        <div class="page-sub">Every product submitted to ShipNest</div>
+        <div class="filter-tabs">
+          <div class="filter-tab active" onclick="filterAll('all',this)">All</div>
+          <div class="filter-tab" onclick="filterAll('pending',this)">⏳ Pending</div>
+          <div class="filter-tab" onclick="filterAll('approved',this)">✅ Approved</div>
+          <div class="filter-tab" onclick="filterAll('rejected',this)">❌ Rejected</div>
+        </div>
+        <div id="allProductsList"></div>
+      </div>
+
+      <!-- SELLERS -->
+      <div class="page" id="page-sellers">
+        <div class="page-title">Registered Sellers</div>
+        <div class="page-sub">All sellers who have signed up on ShipNest</div>
+        <div id="sellersList"></div>
+      </div>
+
+      <!-- ORDERS (dispatch pipeline) -->
+      <div class="page" id="page-orders">
+        <div class="page-title">Orders Pipeline</div>
+        <div class="page-sub">Pick, pack and dispatch customer orders. Advance each order through the fulfillment stages.</div>
+        <div class="stats-row" style="grid-template-columns:repeat(5,1fr);margin-bottom:24px;">
+          <div class="stat-card"><div class="s-num" id="ord-placed">—</div><div class="s-label">Placed</div></div>
+          <div class="stat-card pending"><div class="s-num" id="ord-packing">—</div><div class="s-label">Packing</div></div>
+          <div class="stat-card pending"><div class="s-num" id="ord-dispatched">—</div><div class="s-label">Dispatched</div></div>
+          <div class="stat-card approved"><div class="s-num" id="ord-delivered">—</div><div class="s-label">Delivered</div></div>
+          <div class="stat-card"><div class="s-num" id="ord-today" style="color:var(--orange);">—</div><div class="s-label">Today</div></div>
+        </div>
+        <div class="filter-tabs">
+          <div class="filter-tab active" onclick="filterOrders('all',this)">All</div>
+          <div class="filter-tab" onclick="filterOrders('placed',this)">📋 Placed</div>
+          <div class="filter-tab" onclick="filterOrders('confirmed',this)">✅ Confirmed</div>
+          <div class="filter-tab" onclick="filterOrders('packing',this)">📦 Packing</div>
+          <div class="filter-tab" onclick="filterOrders('dispatched',this)">🚀 Dispatched</div>
+          <div class="filter-tab" onclick="filterOrders('in_transit',this)">🚚 In Transit</div>
+          <div class="filter-tab" onclick="filterOrders('delivered',this)">✅ Delivered</div>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="page" id="page-analytics">
+        <div class="page-title">Analytics</div>
+        <div class="page-sub">Platform-wide performance — orders, revenue and fulfillment.</div>
+        <div class="stats-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:28px;">
+          <div class="stat-card"><div class="s-num" id="an-total">—</div><div class="s-label">Total Orders</div></div>
+          <div class="stat-card approved"><div class="s-num" id="an-delivered">—</div><div class="s-label">Delivered</div></div>
+          <div class="stat-card pending"><div class="s-num" id="an-active">—</div><div class="s-label">Active</div></div>
+          <div class="stat-card" style="border-color:rgba(255,107,43,0.3);">
+            <div class="s-num" id="an-revenue" style="color:var(--orange);">—</div>
+            <div class="s-label">Total Revenue</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:18px;">Orders by Status</h3>
+            <div id="statusChart"></div>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:18px;">Last 7 Days</h3>
+            <div id="trendChart"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEEDBACK -->
+      <div class="page" id="page-feedback">
+        <div class="page-title">Customer & Seller Feedback</div>
+        <div class="page-sub">Reply to feedback and choose what shows publicly on the landing page.</div>
+        <div class="stats-row" style="grid-template-columns:repeat(5,1fr);margin-bottom:28px;" id="fbStatsRow">
+          <div class="stat-card">
+            <div class="s-num" id="fst-total">—</div>
+            <div class="s-label">Total</div>
+          </div>
+          <div class="stat-card pending">
+            <div class="s-num" id="fst-pending">—</div>
+            <div class="s-label">Awaiting Reply</div>
+          </div>
+          <div class="stat-card approved">
+            <div class="s-num" id="fst-replied">—</div>
+            <div class="s-label">Replied</div>
+          </div>
+          <div class="stat-card sellers">
+            <div class="s-num" id="fst-public">—</div>
+            <div class="s-label">Public on Site</div>
+          </div>
+          <div class="stat-card" style="border-color:rgba(255,107,43,0.3);">
+            <div class="s-num" id="fst-avg" style="color:var(--orange);">—</div>
+            <div class="s-label">Avg Rating ★</div>
+          </div>
+        </div>
+        <div class="filter-tabs">
+          <div class="filter-tab active" onclick="filterFeedback('all',this)">All</div>
+          <div class="filter-tab" onclick="filterFeedback('no',this)">⏳ Needs Reply</div>
+          <div class="filter-tab" onclick="filterFeedback('yes',this)">✅ Replied</div>
+        </div>
+        <div id="feedbackList"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Approve / Price Modal -->
+  <div class="modal-overlay" id="approveModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('approveModal')">✕</button>
+      <h2>✅ Approve Product</h2>
+      <div class="product-preview" id="approvePreview"></div>
+      <div class="error-inline" id="approveError"></div>
+      <input type="hidden" id="approveId"/>
+      <div class="form-group">
+        <label>Seller's suggested price</label>
+        <input type="text" id="approveSellerPrice" disabled style="opacity:0.6;cursor:not-allowed;"/>
+      </div>
+      <div class="form-group">
+        <label>Your final price (₹) — this is what customers see *</label>
+        <input type="number" id="approveAdminPrice" placeholder="Set your price" min="1" autofocus/>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" onclick="closeModal('approveModal')">Cancel</button>
+        <button class="btn btn--primary" onclick="confirmApprove()" id="approveBtn">✅ Approve & Set Price</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject Modal -->
+  <div class="modal-overlay" id="rejectModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('rejectModal')">✕</button>
+      <h2>❌ Reject Product</h2>
+      <div class="product-preview" id="rejectPreview"></div>
+      <div class="error-inline" id="rejectError"></div>
+      <input type="hidden" id="rejectId"/>
+      <div class="form-group">
+        <label>Reason for rejection (shown to seller)</label>
+        <textarea id="rejectReason" placeholder="e.g. Image quality too low, please resubmit with clearer photos."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" onclick="closeModal('rejectModal')">Cancel</button>
+        <button class="btn btn--danger" onclick="confirmReject()" id="rejectBtn">❌ Reject Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Product Modal -->
+  <div class="modal-overlay" id="viewModal">
+    <div class="modal view-modal" style="max-width:500px;">
+      <button class="modal-close" onclick="closeModal('viewModal')">✕</button>
+      <h2>Product Details</h2>
+      <div id="viewContent"></div>
+    </div>
+  </div>
+
+  <!-- Order status modal -->
+  <div class="modal-overlay" id="orderStatusModal">
+    <div class="modal" style="max-width:480px;">
+      <button class="modal-close" onclick="closeModal('orderStatusModal')">✕</button>
+      <h2>🚚 Update Order Status</h2>
+      <div id="orderStatusPreview" style="margin-bottom:18px;"></div>
+      <div class="error-inline" id="orderStatusErr"></div>
+      <input type="hidden" id="orderStatusId"/>
+      <div class="form-group">
+        <label>New status</label>
+        <select id="orderStatusSelect">
+          <option value="confirmed">✅ Confirmed</option>
+          <option value="packing">📦 Packing</option>
+          <option value="packed">📦 Packed & Labelled</option>
+          <option value="dispatched">🚀 Dispatched</option>
+          <option value="in_transit">🚚 In Transit</option>
+          <option value="delivered">✅ Delivered</option>
+          <option value="returned">🔄 Returned</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tracking note (shown to customer)</label>
+        <textarea id="orderStatusNote" rows="2" placeholder="e.g. Packed and handed to BlueDart. AWB: 123456"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" onclick="closeModal('orderStatusModal')">Cancel</button>
+        <button class="btn btn--primary" onclick="confirmOrderStatus()" id="orderStatusBtn">Update Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reply Modal -->
+  <div class="modal-overlay" id="replyModal">
+    <div class="modal" style="max-width:520px;">
+      <button class="modal-close" onclick="closeModal('replyModal')">✕</button>
+      <h2>💬 Reply to Feedback</h2>
+      <div id="replyPreviewBox" style="margin-bottom:20px;"></div>
+      <div class="error-inline" id="replyError"></div>
+      <input type="hidden" id="replyFbId"/>
+      <div class="form-group">
+        <label>Your reply (visible to submitter + optionally public)</label>
+        <textarea id="replyText" rows="4" placeholder="Hi! Thank you for your feedback…"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+        <input type="checkbox" id="replyPublic" style="width:16px;height:16px;accent-color:var(--orange);cursor:pointer;"/>
+        <label for="replyPublic" style="font-size:0.88rem;color:var(--text-muted);cursor:pointer;">
+          Show this feedback + reply on the public landing page
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" onclick="closeModal('replyModal')">Cancel</button>
+        <button class="btn btn--primary" onclick="submitReply()" id="replyBtn">Send Reply</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api';
+    const token = localStorage.getItem('sn_token');
+    const user  = JSON.parse(localStorage.getItem('sn_user') || 'null');
+
+    if (!token || !user || user.role !== 'admin') {
+      window.location.href = '/login.html';
+    }
+
+    function authHeader() { return { 'Authorization': `Bearer ${token}` }; }
+
+    function logout() {
+      localStorage.removeItem('sn_token');
+      localStorage.removeItem('sn_user');
+      window.location.href = '/login.html';
+    }
+
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.getElementById('nav-'  + name).classList.add('active');
+      if (name === 'overview')  { loadStats(); loadOverviewPending(); }
+      if (name === 'pending')   loadPending();
+      if (name === 'all')       loadAll('all');
+      if (name === 'sellers')   loadSellers();
+      if (name === 'orders')    { loadOrderStats(); loadOrders('all'); }
+      if (name === 'analytics') loadAnalytics();
+      if (name === 'feedback')  { loadFeedbackStats(); loadFeedback('all'); }
+    }
+
+    function statusBadge(status) {
+      const icons = { pending: '⏳', approved: '✅', rejected: '❌' };
+      return `<span class="s-badge ${status}">${icons[status]||''} ${status.charAt(0).toUpperCase()+status.slice(1)}</span>`;
+    }
+
+    function imgCell(p) {
+      if (p.image) return `<div class="row-img"><img src="/uploads/products/${p.image}" alt="${p.name}" onerror="this.parentElement.innerHTML='📦'"/></div>`;
+      return `<div class="row-img">📦</div>`;
+    }
+
+    function previewHTML(p) {
+      const img = p.image
+        ? `<img src="/uploads/products/${p.image}" alt="${p.name}" style="width:70px;height:70px;border-radius:8px;object-fit:cover;"/>`
+        : `<div class="pp-emoji">📦</div>`;
+      return `${img}<div class="pp-info"><h3>${p.name}</h3><p>${p.category} · ${p.seller_name || p.store_name || ''}</p><p style="color:var(--orange);font-weight:700;">Seller wants: ₹${p.seller_price}</p></div>`;
+    }
+
+    function tableHTML(products, showReview = false) {
+      if (products.length === 0) {
+        return `<div class="empty-state"><div class="e-icon">🎉</div><h3>All clear!</h3><p>No products here.</p></div>`;
+      }
+      const rows = products.map(p => {
+        const reviewBtns = showReview ? `
+          <button class="approve-btn" onclick="openApprove(${p.id})">✅ Approve</button>
+          <button class="reject-btn"  onclick="openReject(${p.id})">❌ Reject</button>` : '';
+        const adminPriceCell = p.admin_price
+          ? `<span style="color:var(--green);font-weight:700;">₹${p.admin_price}</span>`
+          : `<span style="color:var(--text-dim);">—</span>`;
+        return `
+          <div class="admin-row" id="arow-${p.id}">
+            ${imgCell(p)}
+            <div>
+              <div class="row-name">${p.name}</div>
+              <div class="row-seller">${p.store_name || p.seller_name || ''} · ${p.seller_email || ''}</div>
+            </div>
+            <div class="row-seller-name">${p.category}</div>
+            <div class="row-price">₹${p.seller_price}</div>
+            <div>${adminPriceCell}</div>
+            <div>${statusBadge(p.status)}</div>
+            <div class="row-actions">
+              ${reviewBtns}
+              <button class="view-btn" onclick="openView(${p.id})">👁 View</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="admin-table">
+          <div class="admin-table-header">
+            <span>Image</span>
+            <span>Product / Seller</span>
+            <span>Category</span>
+            <span>Seller Price</span>
+            <span>Admin Price</span>
+            <span>Status</span>
+            <span>Actions</span>
+          </div>
+          ${rows}
+        </div>`;
+    }
+
+    async function loadStats() {
+      const res  = await fetch(`${API}/products/admin/stats`, { headers: authHeader() });
+      const data = await res.json();
+      document.getElementById('st-total').textContent    = data.total;
+      document.getElementById('st-pending').textContent  = data.pending;
+      document.getElementById('st-approved').textContent = data.approved;
+      document.getElementById('st-rejected').textContent = data.rejected;
+      document.getElementById('st-sellers').textContent  = data.sellers;
+      document.getElementById('pendingBadge').textContent = data.pending;
+    }
+
+    async function loadOverviewPending() {
+      const res = await fetch(`${API}/products/admin?status=pending`, { headers: authHeader() });
+      const products = await res.json();
+      document.getElementById('overviewPending').innerHTML = tableHTML(products, true);
+    }
+
+    async function loadPending() {
+      const res = await fetch(`${API}/products/admin?status=pending`, { headers: authHeader() });
+      const products = await res.json();
+      document.getElementById('pendingList').innerHTML = tableHTML(products, true);
+    }
+
+    let allCache = [];
+    async function loadAll(filter) {
+      const url = filter === 'all'
+        ? `${API}/products/admin`
+        : `${API}/products/admin?status=${filter}`;
+      const res = await fetch(url, { headers: authHeader() });
+      allCache = await res.json();
+      document.getElementById('allProductsList').innerHTML = tableHTML(allCache, false);
+    }
+
+    function filterAll(filter, el) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      loadAll(filter);
+    }
+
+    async function loadSellers() {
+      const pRes = await fetch(`${API}/products/admin`, { headers: authHeader() });
+      const products = await pRes.json();
+      const counts = {};
+      products.forEach(p => {
+        if (!counts[p.seller_email]) counts[p.seller_email] = { total: 0, approved: 0, pending: 0 };
+        counts[p.seller_email].total++;
+        if (p.status === 'approved') counts[p.seller_email].approved++;
+        if (p.status === 'pending')  counts[p.seller_email].pending++;
+      });
+      const seen = new Set();
+      const sellers = products
+        .filter(p => { if (seen.has(p.seller_email)) return false; seen.add(p.seller_email); return true; })
+        .map(p => ({ name: p.seller_name, store: p.store_name, email: p.seller_email, ...counts[p.seller_email] }));
+      if (sellers.length === 0) {
+        document.getElementById('sellersList').innerHTML = `<div class="empty-state"><div class="e-icon">👤</div><h3>No sellers yet</h3><p>Share the signup link to onboard your first seller.</p></div>`;
+        return;
+      }
+      const rows = sellers.map(s => `
+        <div class="seller-row">
+          <div class="seller-name-cell">
+            <span class="seller-avatar">${s.name[0].toUpperCase()}</span>
+            <div><div style="font-weight:600;font-size:0.9rem;">${s.name}</div><div style="font-size:0.78rem;color:var(--text-dim);">${s.store || ''}</div></div>
+          </div>
+          <div style="font-size:0.85rem;color:var(--text-muted);">${s.email}</div>
+          <div style="font-weight:700;">${s.total}</div>
+          <div style="color:var(--green);font-weight:700;">${s.approved}</div>
+          <div style="color:var(--yellow);font-weight:700;">${s.pending}</div>
+        </div>`).join('');
+      document.getElementById('sellersList').innerHTML = `
+        <div class="sellers-table">
+          <div class="sellers-header">
+            <span>Seller</span><span>Email</span>
+            <span>Total</span><span>Approved</span><span>Pending</span>
+          </div>
+          ${rows}
+        </div>`;
+    }
+
+    // ── Orders pipeline ────────────────────────
+    function orderStatusBadge(s) {
+      const map = { placed:'📋 Placed', confirmed:'✅ Confirmed', packing:'📦 Packing', packed:'📦 Packed', dispatched:'🚀 Dispatched', in_transit:'🚚 In Transit', delivered:'✅ Delivered', returned:'🔄 Returned' };
+      const cls = { placed:'pending', confirmed:'approved', packing:'pending', packed:'pending', dispatched:'approved', in_transit:'approved', delivered:'approved', returned:'rejected' };
+      return `<span class="s-badge ${cls[s]||'pending'}">${map[s]||s}</span>`;
+    }
+
+    async function loadOrderStats() {
+      const res  = await fetch(`${API}/orders/admin/stats`, { headers: authHeader() });
+      const data = await res.json();
+      document.getElementById('ord-placed').textContent     = data.statuses.placed    || 0;
+      document.getElementById('ord-packing').textContent    = (data.statuses.packing||0) + (data.statuses.packed||0);
+      document.getElementById('ord-dispatched').textContent = (data.statuses.dispatched||0) + (data.statuses.in_transit||0);
+      document.getElementById('ord-delivered').textContent  = data.statuses.delivered || 0;
+      document.getElementById('ord-today').textContent      = data.today || 0;
+      document.getElementById('ordersBadge').textContent    = (data.statuses.placed||0) + (data.statuses.confirmed||0);
+    }
+
+    async function loadOrders(filter) {
+      const url = filter === 'all' ? `${API}/orders` : `${API}/orders?status=${filter}`;
+      const res  = await fetch(url, { headers: authHeader() });
+      const orders = await res.json();
+      const c = document.getElementById('ordersList');
+      if (!orders.length) {
+        c.innerHTML = `<div class="empty-state"><div class="e-icon">📭</div><h3>No orders</h3><p>No orders in this status.</p></div>`;
+        return;
+      }
+      const rows = orders.map(o => {
+        const img = o.product_image
+          ? `<div class="row-img"><img src="/uploads/products/${o.product_image}" onerror="this.parentElement.innerHTML='📦'"/></div>`
+          : `<div class="row-img">📦</div>`;
+        return `
+          <div class="admin-row" id="orow-${o.id}" style="grid-template-columns:60px 2fr 1.5fr 100px 110px 160px;">
+            ${img}
+            <div>
+              <div class="row-name">${o.product_name}</div>
+              <div class="row-seller">Order #${o.id} · Qty ${o.quantity} · ₹${o.total_price}</div>
+            </div>
+            <div>
+              <div style="font-size:0.85rem;font-weight:600;">${o.customer_name}</div>
+              <div style="font-size:0.76rem;color:var(--text-dim);">${o.customer_email}</div>
+            </div>
+            <div>${orderStatusBadge(o.status)}</div>
+            <div style="font-size:0.76rem;color:var(--text-dim);">${formatDate(o.placed_at)}</div>
+            <div class="row-actions">
+              <button class="approve-btn" onclick="openOrderStatus(${o.id})" style="border-color:var(--orange);color:var(--orange);">⚡ Update</button>
+              <button class="view-btn" onclick="openOrderDetail(${o.id})">👁</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      c.innerHTML = `
+        <div class="admin-table">
+          <div class="admin-table-header" style="grid-template-columns:60px 2fr 1.5fr 100px 110px 160px;">
+            <span>Product</span><span>Order</span><span>Customer</span>
+            <span>Status</span><span>Date</span><span>Actions</span>
+          </div>${rows}
+        </div>`;
+    }
+
+    function filterOrders(filter, el) {
+      document.querySelectorAll('#page-orders .filter-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      loadOrders(filter);
+    }
+
+    async function openOrderStatus(id) {
+      const res = await fetch(`${API}/orders/${id}`, { headers: authHeader() });
+      const o   = await res.json();
+      document.getElementById('orderStatusId').value = id;
+      document.getElementById('orderStatusNote').value = '';
+      document.getElementById('orderStatusSelect').value = o.status;
+      document.getElementById('orderStatusErr').classList.remove('show');
+      const img = o.product_image
+        ? `<img src="/uploads/products/${o.product_image}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;"/>`
+        : `<div style="width:48px;height:48px;border-radius:8px;background:var(--bg-card-2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">📦</div>`;
+      document.getElementById('orderStatusPreview').innerHTML = `
+        <div style="display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:12px;">
+          ${img}
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">${o.product_name}</div>
+            <div style="font-size:0.76rem;color:var(--text-dim);">Order #${o.id} · ${o.customer_name} · ₹${o.total_price}</div>
+            <div style="margin-top:4px;">${orderStatusBadge(o.status)}</div>
+          </div>
+        </div>`;
+      document.getElementById('orderStatusModal').classList.add('open');
+    }
+
+    async function openOrderDetail(id) {
+      const res = await fetch(`${API}/orders/${id}`, { headers: authHeader() });
+      const o   = await res.json();
+      const STEPS = ['placed','confirmed','packing','packed','dispatched','in_transit','delivered'];
+      const curIdx = STEPS.indexOf(o.status);
+      const timeline = STEPS.map((s,i) => {
+        const cls = i < curIdx ? 'done' : i === curIdx ? 'current' : '';
+        const labels = { placed:'Placed',confirmed:'Confirmed',packing:'Packing',packed:'Packed & Labelled',dispatched:'Dispatched',in_transit:'In Transit',delivered:'Delivered' };
+        const dot = i <= curIdx ? '✓' : (i+1).toString();
+        return `<div style="display:flex;gap:10px;padding:8px 0;">
+          <div style="width:24px;height:24px;border-radius:50%;border:2px solid ${i===curIdx?'var(--orange)':i<curIdx?'var(--green)':'var(--border)'};background:${i<curIdx?'rgba(34,197,94,0.15)':i===curIdx?'var(--orange-dim)':'var(--bg-card)'};display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:${i<curIdx?'var(--green)':i===curIdx?'var(--orange)':'var(--text-dim)'};flex-shrink:0;">${dot}</div>
+          <div style="font-size:0.83rem;font-weight:600;padding-top:3px;color:${i===curIdx?'var(--orange)':i<curIdx?'var(--text)':'var(--text-dim)'};">${labels[s]}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('viewContent').innerHTML = `
+        <div class="detail-row"><span>Product</span><strong>${o.product_name}</strong></div>
+        <div class="detail-row"><span>Customer</span><strong>${o.customer_name} (${o.customer_email})</strong></div>
+        <div class="detail-row"><span>Quantity</span><strong>${o.quantity}</strong></div>
+        <div class="detail-row"><span>Total</span><strong>₹${o.total_price}</strong></div>
+        <div class="detail-row"><span>Address</span><strong>${o.address}</strong></div>
+        <div class="detail-row"><span>Status</span>${orderStatusBadge(o.status)}</div>
+        ${o.tracking_note ? `<div class="detail-row"><span>Tracking note</span><strong>${o.tracking_note}</strong></div>` : ''}
+        <div class="detail-row"><span>Placed</span><strong>${formatDate(o.placed_at)}</strong></div>
+        <div style="margin-top:16px;"><strong style="font-size:0.85rem;">Fulfillment Timeline</strong><div style="margin-top:10px;">${timeline}</div></div>`;
+      document.getElementById('viewModal').classList.add('open');
+    }
+
+    async function confirmOrderStatus() {
+      const id     = document.getElementById('orderStatusId').value;
+      const status = document.getElementById('orderStatusSelect').value;
+      const note   = document.getElementById('orderStatusNote').value.trim();
+      const btn    = document.getElementById('orderStatusBtn');
+      const errEl  = document.getElementById('orderStatusErr');
+      btn.disabled=true; btn.textContent='Updating…';
+      try {
+        const res = await fetch(`${API}/orders/${id}/status`, {
+          method:'PATCH',
+          headers:{...authHeader(),'Content-Type':'application/json'},
+          body: JSON.stringify({ status, tracking_note: note })
+        });
+        if (!res.ok) { const d=await res.json(); errEl.textContent=d.error; errEl.classList.add('show'); return; }
+        closeModal('orderStatusModal');
+        loadOrderStats();
+        const activeFilter = document.querySelector('#page-orders .filter-tab.active');
+        const f = activeFilter ? activeFilter.textContent.trim() : 'all';
+        const fmap = { 'All':'all','📋 Placed':'placed','✅ Confirmed':'confirmed','📦 Packing':'packing','🚀 Dispatched':'dispatched','🚚 In Transit':'in_transit','✅ Delivered':'delivered' };
+        loadOrders(fmap[f] || 'all');
+      } catch { errEl.textContent='Server error'; errEl.classList.add('show'); }
+      finally { btn.disabled=false; btn.textContent='Update Status'; }
+    }
+
+    // ── Analytics ──────────────────────────────
+    async function loadAnalytics() {
+      const [oRes, pRes] = await Promise.all([
+        fetch(`${API}/orders/admin/stats`, { headers: authHeader() }),
+        fetch(`${API}/products/admin/stats`, { headers: authHeader() })
+      ]);
+      const oData = await oRes.json();
+      const pData = await pRes.json();
+
+      const active = (oData.statuses.confirmed||0)+(oData.statuses.packing||0)+(oData.statuses.packed||0)+(oData.statuses.dispatched||0)+(oData.statuses.in_transit||0);
+      document.getElementById('an-total').textContent     = oData.total;
+      document.getElementById('an-delivered').textContent = oData.statuses.delivered || 0;
+      document.getElementById('an-active').textContent    = active;
+      document.getElementById('an-revenue').textContent   = `₹${Number(oData.revenue).toFixed(0)}`;
+
+      // Status breakdown bars
+      const statusLabels = { placed:'Placed', confirmed:'Confirmed', packing:'Packing', packed:'Packed', dispatched:'Dispatched', in_transit:'In Transit', delivered:'Delivered', returned:'Returned' };
+      const statusColors = { placed:'#64748B', confirmed:'#3B82F6', packing:'#F59E0B', packed:'#F59E0B', dispatched:'#FF6B2B', in_transit:'#3B82F6', delivered:'#22C55E', returned:'#EF4444' };
+      const max = Math.max(1, ...Object.values(oData.statuses));
+      document.getElementById('statusChart').innerHTML = Object.entries(oData.statuses).map(([k,v]) => `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <span style="width:88px;font-size:0.76rem;color:var(--text-muted);">${statusLabels[k]||k}</span>
+          <div style="flex:1;height:8px;background:var(--border-2);border-radius:100px;overflow:hidden;">
+            <div style="width:${(v/max)*100}%;height:100%;background:${statusColors[k]||'var(--orange)'};border-radius:100px;"></div>
+          </div>
+          <span style="width:24px;font-size:0.76rem;font-weight:700;color:var(--text);text-align:right;">${v}</span>
+        </div>`).join('');
+
+      // 7-day trend
+      const trend = oData.trend || [];
+      const maxT  = Math.max(1, ...trend.map(t => t.count));
+      document.getElementById('trendChart').innerHTML = trend.length
+        ? `<div style="display:flex;align-items:flex-end;gap:8px;height:100px;">
+            ${trend.map(t => `
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <div style="width:100%;background:var(--orange);border-radius:4px 4px 0 0;height:${Math.max(4,(t.count/maxT)*90)}px;"></div>
+                <span style="font-size:0.65rem;color:var(--text-dim);">${t.day.slice(5)}</span>
+                <span style="font-size:0.7rem;font-weight:700;color:var(--text);">${t.count}</span>
+              </div>`).join('')}
+          </div>`
+        : `<p style="color:var(--text-dim);font-size:0.84rem;">No orders in the last 7 days yet.</p>`;
+    }
+
+    // ── Feedback ───────────────────────────────
+    async function loadFeedbackStats() {
+      const res  = await fetch(`${API}/feedback/stats`, { headers: authHeader() });
+      const data = await res.json();
+      document.getElementById('fst-total').textContent   = data.total;
+      document.getElementById('fst-pending').textContent = data.pending;
+      document.getElementById('fst-replied').textContent = data.replied;
+      document.getElementById('fst-public').textContent  = data.public;
+      document.getElementById('fst-avg').textContent     = data.avg || '—';
+      document.getElementById('feedbackBadge').textContent = data.pending;
+    }
+
+    async function loadFeedback(filter) {
+      const url = filter === 'all'
+        ? `${API}/feedback`
+        : `${API}/feedback?replied=${filter}`;
+      const res  = await fetch(url, { headers: authHeader() });
+      const data = await res.json();
+      const container = document.getElementById('feedbackList');
+      if (!data.length) {
+        container.innerHTML = `<div class="empty-state"><div class="e-icon">💬</div><h3>No feedback yet</h3><p>Feedback submitted on the landing page will appear here.</p></div>`;
+        return;
+      }
+      container.innerHTML = data.map(f => feedbackRowHTML(f)).join('');
+    }
+
+    function filterFeedback(filter, el) {
+      document.querySelectorAll('#page-feedback .filter-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      loadFeedback(filter);
+    }
+
+    function starsHTML(rating) {
+      return Array.from({ length: 5 }, (_, i) =>
+        `<span style="color:${i < rating ? '#FF6B2B' : 'var(--border-2)'};">★</span>`
+      ).join('');
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatDate(str) {
+      if (!str) return '';
+      return new Date(str).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+    }
+
+    function feedbackRowHTML(f) {
+      const typePill = f.type === 'seller'
+        ? `<span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:100px;background:var(--blue-dim);color:var(--blue);">🏪 Seller</span>`
+        : `<span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:100px;background:rgba(34,197,94,0.1);color:var(--green);">🛍️ Customer</span>`;
+
+      const replySection = f.admin_reply
+        ? `<div style="background:var(--orange-dim);border-left:3px solid var(--orange);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:10px;">
+             <span style="font-size:0.72rem;font-weight:700;color:var(--orange);">YOUR REPLY</span>
+             <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">${escHtml(f.admin_reply)}</p>
+             <small style="color:var(--text-dim);">${formatDate(f.replied_at)}</small>
+           </div>`
+        : `<span style="font-size:0.78rem;color:var(--yellow);">⏳ Not replied yet</span>`;
+
+      const publicToggle = f.admin_reply
+        ? `<button onclick="togglePublic(${f.id}, this)" class="view-btn" data-public="${f.show_public}"
+             style="border-color:${f.show_public ? 'var(--green)' : 'var(--border)'};color:${f.show_public ? 'var(--green)' : 'var(--text-muted)'};">
+             ${f.show_public ? '🌐 Public' : '🔒 Private'}
+           </button>` : '';
+
+      return `
+        <div class="fb-admin-row" id="fbrow-${f.id}">
+          <div class="fb-admin-left">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#FF4500);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:0.95rem;flex-shrink:0;">
+                ${f.name[0].toUpperCase()}
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.92rem;">${escHtml(f.name)}</div>
+                <div style="font-size:0.75rem;color:var(--text-dim);">${escHtml(f.email)}</div>
+              </div>
+              ${typePill}
+              <div style="margin-left:auto;font-size:1rem;">${starsHTML(f.rating)}</div>
+            </div>
+            <p style="font-size:0.88rem;color:var(--text-muted);font-style:italic;line-height:1.6;">"${escHtml(f.comment)}"</p>
+            <div style="margin-top:8px;font-size:0.75rem;color:var(--text-dim);">Submitted ${formatDate(f.created_at)}</div>
+            ${replySection}
+          </div>
+          <div class="fb-admin-actions">
+            <button class="approve-btn" onclick="openReplyModal(${f.id})"
+              style="border-color:var(--orange);color:var(--orange);">
+              ${f.admin_reply ? '✏️ Edit Reply' : '💬 Reply'}
+            </button>
+            ${publicToggle}
+            <button class="reject-btn" onclick="deleteFeedback(${f.id})">🗑️</button>
+          </div>
+        </div>`;
+    }
+
+    async function openReplyModal(id) {
+      const res = await fetch(`${API}/feedback`, { headers: authHeader() });
+      const all = await res.json();
+      const f   = all.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('replyFbId').value   = id;
+      document.getElementById('replyText').value   = f.admin_reply || '';
+      document.getElementById('replyPublic').checked = !!f.show_public;
+      document.getElementById('replyError').classList.remove('show');
+      document.getElementById('replyPreviewBox').innerHTML = `
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;">
+          <div style="font-size:1rem;margin-bottom:6px;">${starsHTML(f.rating)}</div>
+          <p style="font-size:0.88rem;color:var(--text-muted);font-style:italic;">"${escHtml(f.comment)}"</p>
+          <small style="color:var(--text-dim);">— ${escHtml(f.name)} (${escHtml(f.email)})</small>
+        </div>`;
+      document.getElementById('replyModal').classList.add('open');
+      setTimeout(() => document.getElementById('replyText').focus(), 100);
+    }
+
+    async function submitReply() {
+      const id      = document.getElementById('replyFbId').value;
+      const reply   = document.getElementById('replyText').value.trim();
+      const pub     = document.getElementById('replyPublic').checked;
+      const btn     = document.getElementById('replyBtn');
+      const errEl   = document.getElementById('replyError');
+      errEl.classList.remove('show');
+
+      if (!reply) { errEl.textContent = 'Please write a reply'; errEl.classList.add('show'); return; }
+
+      btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        const res = await fetch(`${API}/feedback/${id}/reply`, {
+          method: 'PATCH',
+          headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ admin_reply: reply, show_public: pub })
+        });
+        if (!res.ok) { const d = await res.json(); errEl.textContent = d.error; errEl.classList.add('show'); return; }
+        closeModal('replyModal');
+        loadFeedbackStats();
+        // Refresh whichever filter is active
+        const activeTab = document.querySelector('#page-feedback .filter-tab.active');
+        const filter = activeTab ? activeTab.textContent.includes('Needs') ? 'no' : activeTab.textContent.includes('Replied') ? 'yes' : 'all' : 'all';
+        loadFeedback(filter);
+      } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
+      finally { btn.disabled = false; btn.textContent = 'Send Reply'; }
+    }
+
+    async function togglePublic(id, btn) {
+      const res  = await fetch(`${API}/feedback/${id}/toggle-public`, {
+        method: 'PATCH', headers: authHeader()
+      });
+      const data = await res.json();
+      const isPublic = data.show_public;
+      btn.dataset.public = isPublic ? '1' : '0';
+      btn.textContent = isPublic ? '🌐 Public' : '🔒 Private';
+      btn.style.borderColor = isPublic ? 'var(--green)' : 'var(--border)';
+      btn.style.color       = isPublic ? 'var(--green)' : 'var(--text-muted)';
+      loadFeedbackStats();
+    }
+
+    async function deleteFeedback(id) {
+      if (!confirm('Delete this feedback permanently?')) return;
+      await fetch(`${API}/feedback/${id}`, { method: 'DELETE', headers: authHeader() });
+      document.getElementById('fbrow-' + id)?.remove();
+      loadFeedbackStats();
+    }
+
+    // ── Approve flow ───────────────────────────
+    let currentProduct = null;
+
+    async function openApprove(id) {
+      const res = await fetch(`${API}/products/${id}`, { headers: authHeader() });
+      currentProduct = await res.json();
+      document.getElementById('approveId').value = id;
+      document.getElementById('approveSellerPrice').value = `₹${currentProduct.seller_price}`;
+      document.getElementById('approveAdminPrice').value  = '';
+      document.getElementById('approvePreview').innerHTML = previewHTML(currentProduct);
+      document.getElementById('approveError').classList.remove('show');
+      document.getElementById('approveModal').classList.add('open');
+      setTimeout(() => document.getElementById('approveAdminPrice').focus(), 100);
+    }
+
+    async function confirmApprove() {
+      const id    = document.getElementById('approveId').value;
+      const price = document.getElementById('approveAdminPrice').value;
+      const btn   = document.getElementById('approveBtn');
+      const errEl = document.getElementById('approveError');
+      errEl.classList.remove('show');
+      if (!price || isNaN(parseFloat(price)) || parseFloat(price) <= 0) {
+        errEl.textContent = 'Please enter a valid price'; errEl.classList.add('show'); return;
+      }
+      btn.disabled = true; btn.textContent = 'Approving…';
+      try {
+        const res = await fetch(`${API}/products/${id}/review`, {
+          method: 'PATCH',
+          headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'approved', admin_price: parseFloat(price) })
+        });
+        if (!res.ok) { const d = await res.json(); errEl.textContent = d.error; errEl.classList.add('show'); return; }
+        closeModal('approveModal');
+        document.getElementById('arow-' + id)?.remove();
+        loadStats();
+      } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
+      finally { btn.disabled = false; btn.textContent = '✅ Approve & Set Price'; }
+    }
+
+    async function openReject(id) {
+      const res = await fetch(`${API}/products/${id}`, { headers: authHeader() });
+      currentProduct = await res.json();
+      document.getElementById('rejectId').value = id;
+      document.getElementById('rejectReason').value = '';
+      document.getElementById('rejectPreview').innerHTML = previewHTML(currentProduct);
+      document.getElementById('rejectError').classList.remove('show');
+      document.getElementById('rejectModal').classList.add('open');
+    }
+
+    async function confirmReject() {
+      const id     = document.getElementById('rejectId').value;
+      const reason = document.getElementById('rejectReason').value.trim();
+      const btn    = document.getElementById('rejectBtn');
+      const errEl  = document.getElementById('rejectError');
+      btn.disabled = true; btn.textContent = 'Rejecting…';
+      try {
+        const res = await fetch(`${API}/products/${id}/review`, {
+          method: 'PATCH',
+          headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'rejected', reject_reason: reason })
+        });
+        if (!res.ok) { const d = await res.json(); errEl.textContent = d.error; errEl.classList.add('show'); return; }
+        closeModal('rejectModal');
+        document.getElementById('arow-' + id)?.remove();
+        loadStats();
+      } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
+      finally { btn.disabled = false; btn.textContent = '❌ Reject Product'; }
+    }
+
+    async function openView(id) {
+      const res = await fetch(`${API}/products/${id}`, { headers: authHeader() });
+      const p   = await res.json();
+      const imgHTML = p.image
+        ? `<img src="/uploads/products/${p.image}" alt="${p.name}" class="product-full-img"/>`
+        : `<div style="height:160px;background:var(--bg-card-2);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:16px;">📦</div>`;
+      document.getElementById('viewContent').innerHTML = `
+        ${imgHTML}
+        <div class="detail-row"><span>Name</span><strong>${p.name}</strong></div>
+        <div class="detail-row"><span>Category</span><strong>${p.category}</strong></div>
+        <div class="detail-row"><span>Seller</span><strong>${p.seller_name || ''} (${p.store_name || ''})</strong></div>
+        <div class="detail-row"><span>Seller price</span><strong>₹${p.seller_price}</strong></div>
+        <div class="detail-row"><span>Admin price</span><strong style="color:var(--green)">${p.admin_price ? '₹'+p.admin_price : '—'}</strong></div>
+        <div class="detail-row"><span>Status</span>${statusBadge(p.status)}</div>
+        <div class="detail-row"><span>Description</span><strong style="text-align:right;max-width:60%">${p.description || '—'}</strong></div>
+        ${p.reject_reason ? `<div class="detail-row"><span>Reject reason</span><strong style="color:#FCA5A5">${p.reject_reason}</strong></div>` : ''}
+        <div class="detail-row"><span>Submitted</span><strong>${new Date(p.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</strong></div>`;
+      document.getElementById('viewModal').classList.add('open');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // Initial load
+    loadStats();
+    loadOverviewPending();
+    loadOrderStats();
+    loadFeedbackStats();
+  </script>
+</body>
+</html>
