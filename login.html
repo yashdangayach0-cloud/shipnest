@@ -115,12 +115,6 @@
     .msg.error   { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#EF4444; }
     .msg.success { background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); color:#22C55E; }
 
-    .admin-hint {
-      background:var(--blue-dim); border:1px solid rgba(59,130,246,0.25);
-      border-radius:8px; padding:10px 14px; font-size:0.78rem; color:#93C5FD;
-      margin-bottom:18px; text-align:center; line-height:1.5;
-    }
-
     .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     @media(max-width:480px){ .form-row-2{ grid-template-columns:1fr; } .auth-card{ padding:28px 20px 36px; } }
   </style>
@@ -188,12 +182,6 @@
 
       <div class="msg error"   id="errMsg"></div>
       <div class="msg success" id="okMsg"></div>
-
-      <!-- ADMIN: only login, no register -->
-      <div id="adminHint" class="admin-hint" style="display:none;">
-        Admin access is pre-configured.<br/>
-        Email: <strong>admin@shipnest.com</strong> &nbsp;·&nbsp; Password: <strong>admin123</strong>
-      </div>
 
       <!-- LOGIN FORM -->
       <div id="formLogin">
@@ -282,10 +270,9 @@
       document.getElementById('registerBtn').className = `auth-btn ${info.color}`;
       // Links colour
       document.querySelectorAll('.auth-switch a').forEach(a => a.className = info.color);
-      // Admin: hide register tab, show hint
+      // Admin: hide register tab
       const isAdmin = role === 'admin';
       document.getElementById('tabRegister').style.display = isAdmin ? 'none' : '';
-      document.getElementById('adminHint').style.display   = isAdmin ? 'block' : 'none';
       document.getElementById('loginSwitch').style.display = isAdmin ? 'none' : '';
       // Seller: show store name; Customer/Admin: hide it. Address only for customer.
       document.getElementById('storeNameGroup').style.display = role === 'seller' ? '' : 'none';
