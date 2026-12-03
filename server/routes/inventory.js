@@ -24,15 +24,22 @@ function logMovement(seller_id, product_id, type, delta, reason, actor, ref_id) 
 router.get('/', auth, (req, res) => {
   const sid = req.user.role === 'admin' ? null : req.user.id;
   let sql = `
-    SELECT i.*, p.name, p.sku, p.category, p.image, p.seller_price, p.admin_price,
+    SELECT p.id as product_id, p.seller_id, p.name, p.sku, p.category, p.image, p.seller_price, p.admin_price,
+           COALESCE(i.qty_on_hand, 0) as qty_on_hand,
+           COALESCE(i.qty_reserved, 0) as qty_reserved,
+           COALESCE(i.qty_damaged, 0) as qty_damaged,
+           COALESCE(i.qty_quarantine, 0) as qty_quarantine,
+           COALESCE(i.low_stock_threshold, 5) as low_stock_threshold,
+           COALESCE(i.bin_location, 'Hub-A1') as bin_location,
+           i.updated_at,
            u.brand_name as seller_brand
-    FROM inventory i
-    JOIN products p ON i.product_id = p.id
-    JOIN users    u ON i.seller_id  = u.id
+    FROM products p
+    LEFT JOIN inventory i ON i.product_id = p.id AND i.seller_id = p.seller_id
+    JOIN users u ON p.seller_id = u.id
     WHERE p.status = 'approved'
   `;
   const params = [];
-  if (sid) { sql += ' AND i.seller_id = ?'; params.push(sid); }
+  if (sid) { sql += ' AND p.seller_id = ?'; params.push(sid); }
   sql += ' ORDER BY p.name ASC';
   res.json(db.prepare(sql).all(...params));
 });

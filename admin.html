@@ -358,6 +358,9 @@
         <span class="icon">🚚</span> Orders
         <span class="badge" id="ordersBadge">0</span>
       </div>
+      <div class="nav-item" onclick="showPage('tracking')" id="nav-tracking">
+        <span class="icon">🗺️</span> Tracking
+      </div>
       <div class="nav-item" onclick="showPage('analytics')" id="nav-analytics">
         <span class="icon">📈</span> Analytics
       </div>
@@ -431,14 +434,24 @@
 
       <!-- ORDERS (dispatch pipeline) -->
       <div class="page" id="page-orders">
-        <div class="page-title">Orders Pipeline</div>
-        <div class="page-sub">Pick, pack and dispatch customer orders. Advance each order through the fulfillment stages.</div>
+        <div class="page-title">Fulfillment Queue</div>
+        <div class="page-sub">Picking, packing and dispatch — process individual orders or batch-advance multiple orders.</div>
         <div class="stats-row" style="grid-template-columns:repeat(5,1fr);margin-bottom:24px;">
           <div class="stat-card"><div class="s-num" id="ord-placed">—</div><div class="s-label">Placed</div></div>
           <div class="stat-card pending"><div class="s-num" id="ord-packing">—</div><div class="s-label">Packing</div></div>
           <div class="stat-card pending"><div class="s-num" id="ord-dispatched">—</div><div class="s-label">Dispatched</div></div>
           <div class="stat-card approved"><div class="s-num" id="ord-delivered">—</div><div class="s-label">Delivered</div></div>
           <div class="stat-card"><div class="s-num" id="ord-today" style="color:var(--orange);">—</div><div class="s-label">Today</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <input type="text" id="adminOrdSearch" placeholder="Search order #, product or customer…" oninput="renderAdminOrders()"
+            style="background:var(--bg-card);border:1px solid var(--border-2);border-radius:10px;padding:9px 14px;color:var(--text);font-family:inherit;font-size:0.85rem;min-width:250px;outline:none;"/>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn--ghost" style="font-size:0.78rem;padding:8px 12px;" onclick="batchAdvanceOrders('confirmed')">✅ Batch Confirm</button>
+            <button class="btn btn--ghost" style="font-size:0.78rem;padding:8px 12px;" onclick="batchAdvanceOrders('packing')">📦 Batch Pack</button>
+            <button class="btn btn--ghost" style="font-size:0.78rem;padding:8px 12px;" onclick="batchAdvanceOrders('dispatched')">🚀 Batch Dispatch</button>
+            <button class="btn btn--primary" style="font-size:0.78rem;padding:8px 14px;" onclick="exportOrdersCSV()">⬇ Export CSV</button>
+          </div>
         </div>
         <div class="filter-tabs">
           <div class="filter-tab active" onclick="filterOrders('all',this)">All</div>
@@ -452,20 +465,48 @@
         <div id="ordersList"></div>
       </div>
 
-      <!-- ANALYTICS -->
-      <div class="page" id="page-analytics">
-        <div class="page-title">Analytics</div>
-        <div class="page-sub">Platform-wide performance — orders, revenue and fulfillment.</div>
-        <div class="stats-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:28px;">
-          <div class="stat-card"><div class="s-num" id="an-total">—</div><div class="s-label">Total Orders</div></div>
-          <div class="stat-card approved"><div class="s-num" id="an-delivered">—</div><div class="s-label">Delivered</div></div>
-          <div class="stat-card pending"><div class="s-num" id="an-active">—</div><div class="s-label">Active</div></div>
-          <div class="stat-card" style="border-color:rgba(255,107,43,0.3);">
-            <div class="s-num" id="an-revenue" style="color:var(--orange);">—</div>
-            <div class="s-label">Total Revenue</div>
+      <!-- TRACKING INTERFACE -->
+      <div class="page" id="page-tracking">
+        <div class="page-title">Tracking Interface</div>
+        <div class="page-sub">Track shipped, delivered and returned orders across the ShipNest network.</div>
+        <div style="display:flex;gap:10px;max-width:440px;margin-bottom:24px;">
+          <input type="text" id="adminTrackInput" placeholder="Enter Order ID e.g. 1"
+            style="flex:1;background:var(--bg-card);border:1px solid var(--border-2);border-radius:10px;padding:11px 14px;font-family:inherit;font-size:0.88rem;color:var(--text);outline:none;"/>
+          <button class="btn btn--primary" onclick="adminTrackOrder()">Track Order</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:24px;align-items:start;">
+          <div id="adminTrackResult">
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;color:var(--text-muted);font-size:0.88rem;">
+              Enter an Order ID above or click <strong>Track</strong> on any order on the right to view its live delivery &amp; return timeline.
+            </div>
+          </div>
+          <div>
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px;">
+              <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:14px;">Shipped, Delivered &amp; Active Orders</h3>
+              <div id="adminTrackOrdersList"></div>
+            </div>
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;">
+              <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:14px;">Returns Queue</h3>
+              <div id="adminReturnsList"></div>
+            </div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="page" id="page-analytics">
+        <div class="page-title">Basic Analytics</div>
+        <div class="page-sub">Orders, fulfilment costs and performance across the ShipNest hub.</div>
+        <div class="stats-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:28px;">
+          <div class="stat-card"><div class="s-num" id="an-total">—</div><div class="s-label">Total Orders</div></div>
+          <div class="stat-card approved"><div class="s-num" id="an-revenue" style="color:var(--green);">—</div><div class="s-label">Revenue (GMV)</div></div>
+          <div class="stat-card"><div class="s-num" id="an-aov">—</div><div class="s-label">Avg Order Value</div></div>
+          <div class="stat-card" style="border-color:rgba(255,107,43,0.3);">
+            <div class="s-num" id="an-costs" style="color:var(--orange);">—</div>
+            <div class="s-label">Fulfilment Costs</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
           <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;">
             <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:18px;">Orders by Status</h3>
             <div id="statusChart"></div>
@@ -473,6 +514,16 @@
           <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;">
             <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:18px;">Last 7 Days</h3>
             <div id="trendChart"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:18px;">Category Performance</h3>
+            <div id="categoryChart"></div>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:18px;">Top Destination Cities</h3>
+            <div id="locationChart"></div>
           </div>
         </div>
       </div>
@@ -586,6 +637,13 @@
         </select>
       </div>
       <div class="form-group">
+        <label>Courier &amp; AWB (optional)</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input type="text" id="orderStatusCourier" placeholder="e.g. Delhivery / BlueDart"/>
+          <input type="text" id="orderStatusAwb" placeholder="e.g. AWB-984312"/>
+        </div>
+      </div>
+      <div class="form-group">
         <label>Tracking note (shown to customer)</label>
         <textarea id="orderStatusNote" rows="2" placeholder="e.g. Packed and handed to BlueDart. AWB: 123456"></textarea>
       </div>
@@ -648,6 +706,7 @@
       if (name === 'all')       loadAll('all');
       if (name === 'sellers')   loadSellers();
       if (name === 'orders')    { loadOrderStats(); loadOrders('all'); }
+      if (name === 'tracking')  loadTrackingPage();
       if (name === 'analytics') loadAnalytics();
       if (name === 'feedback')  { loadFeedbackStats(); loadFeedback('all'); }
     }
@@ -809,13 +868,28 @@
       document.getElementById('ordersBadge').textContent    = (data.statuses.placed||0) + (data.statuses.confirmed||0);
     }
 
+    let adminOrdersCache = [];
+    let currentOrderFilter = 'all';
+
     async function loadOrders(filter) {
-      const url = filter === 'all' ? `${API}/orders` : `${API}/orders?status=${filter}`;
+      currentOrderFilter = filter || 'all';
+      const url = currentOrderFilter === 'all' ? `${API}/orders` : `${API}/orders?status=${currentOrderFilter}`;
       const res  = await fetch(url, { headers: authHeader() });
-      const orders = await res.json();
+      adminOrdersCache = await res.json();
+      renderAdminOrders();
+    }
+
+    function renderAdminOrders() {
+      const q = (document.getElementById('adminOrdSearch')?.value || '').trim().toLowerCase();
+      const orders = adminOrdersCache.filter(o => {
+        if (!q) return true;
+        return String(o.id).includes(q)
+          || (o.product_name || '').toLowerCase().includes(q)
+          || (o.customer_name || '').toLowerCase().includes(q);
+      });
       const c = document.getElementById('ordersList');
       if (!orders.length) {
-        c.innerHTML = `<div class="empty-state"><div class="e-icon">📭</div><h3>No orders</h3><p>No orders in this status.</p></div>`;
+        c.innerHTML = `<div class="empty-state"><div class="e-icon">📭</div><h3>No orders</h3><p>No orders match this filter.</p></div>`;
         return;
       }
       const rows = orders.map(o => {
@@ -823,15 +897,16 @@
           ? `<div class="row-img"><img src="/uploads/products/${o.product_image}" onerror="this.parentElement.innerHTML='📦'"/></div>`
           : `<div class="row-img">📦</div>`;
         return `
-          <div class="admin-row" id="orow-${o.id}" style="grid-template-columns:60px 2fr 1.5fr 100px 110px 160px;">
+          <div class="admin-row" id="orow-${o.id}" style="grid-template-columns:36px 56px 2fr 1.4fr 110px 100px 160px;">
+            <div><input type="checkbox" class="ord-check" value="${o.id}" style="width:16px;height:16px;accent-color:var(--orange);cursor:pointer;"/></div>
             ${img}
             <div>
-              <div class="row-name">${o.product_name}</div>
-              <div class="row-seller">Order #${o.id} · Qty ${o.quantity} · ₹${o.total_price}</div>
+              <div class="row-name">${escHtml(o.product_name)}</div>
+              <div class="row-seller">Order #${o.id} · Qty ${o.quantity} · ${escHtml(o.packaging_type || 'standard')} · ₹${o.total_price}</div>
             </div>
             <div>
-              <div style="font-size:0.85rem;font-weight:600;">${o.customer_name}</div>
-              <div style="font-size:0.76rem;color:var(--text-dim);">${o.customer_email}</div>
+              <div style="font-size:0.85rem;font-weight:600;">${escHtml(o.customer_name || 'Customer')}</div>
+              <div style="font-size:0.76rem;color:var(--text-dim);">${escHtml(o.customer_email || o.address || '')}</div>
             </div>
             <div>${orderStatusBadge(o.status)}</div>
             <div style="font-size:0.76rem;color:var(--text-dim);">${formatDate(o.placed_at)}</div>
@@ -844,11 +919,50 @@
 
       c.innerHTML = `
         <div class="admin-table">
-          <div class="admin-table-header" style="grid-template-columns:60px 2fr 1.5fr 100px 110px 160px;">
-            <span>Product</span><span>Order</span><span>Customer</span>
+          <div class="admin-table-header" style="grid-template-columns:36px 56px 2fr 1.4fr 110px 100px 160px;">
+            <span><input type="checkbox" onclick="document.querySelectorAll('.ord-check').forEach(cb=>cb.checked=this.checked)" style="width:16px;height:16px;accent-color:var(--orange);cursor:pointer;"/></span>
+            <span>Item</span><span>Order</span><span>Customer</span>
             <span>Status</span><span>Date</span><span>Actions</span>
           </div>${rows}
         </div>`;
+    }
+
+    async function batchAdvanceOrders(status) {
+      const ids = Array.from(document.querySelectorAll('.ord-check:checked')).map(cb => Number(cb.value));
+      if (!ids.length) { alert('Select at least one order checkbox first.'); return; }
+      const res = await fetch(`${API}/orders/batch-status`, {
+        method: 'PATCH',
+        headers: { ...authHeader(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids, status })
+      });
+      if (res.ok) {
+        loadOrderStats();
+        loadOrders(currentOrderFilter);
+      } else {
+        const d = await res.json();
+        alert(d.error || 'Batch update failed');
+      }
+    }
+
+    function exportOrdersCSV() {
+      if (!adminOrdersCache.length) { alert('No orders to export.'); return; }
+      const headers = ['OrderID','Product','Qty','TotalPrice','Customer','Address','Packaging','Status','PlacedAt'];
+      const lines = [headers.join(',')].concat(adminOrdersCache.map(o => [
+        o.id,
+        `"${String(o.product_name || '').replace(/"/g,'""')}"`,
+        o.quantity,
+        o.total_price,
+        `"${String(o.customer_name || '').replace(/"/g,'""')}"`,
+        `"${String(o.address || '').replace(/"/g,'""')}"`,
+        o.packaging_type || 'standard',
+        o.status,
+        o.placed_at
+      ].join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'shipnest-orders.csv';
+      a.click();
     }
 
     function filterOrders(filter, el) {
@@ -861,7 +975,9 @@
       const res = await fetch(`${API}/orders/${id}`, { headers: authHeader() });
       const o   = await res.json();
       document.getElementById('orderStatusId').value = id;
-      document.getElementById('orderStatusNote').value = '';
+      document.getElementById('orderStatusNote').value = o.tracking_note || '';
+      document.getElementById('orderStatusCourier').value = o.courier_name || '';
+      document.getElementById('orderStatusAwb').value = o.awb_number || '';
       document.getElementById('orderStatusSelect').value = o.status;
       document.getElementById('orderStatusErr').classList.remove('show');
       const img = o.product_image
@@ -879,45 +995,146 @@
       document.getElementById('orderStatusModal').classList.add('open');
     }
 
+    const ADMIN_TRACK_STEPS = [
+      { key: 'placed', title: 'Placed', desc: "We've received the order." },
+      { key: 'confirmed', title: 'Confirmed', desc: 'Verified at ShipNest hub.' },
+      { key: 'packing', title: 'Processing', desc: 'Being picked & packed.' },
+      { key: 'packed', title: 'Packed & Labelled', desc: 'Quality checked & labelled.' },
+      { key: 'dispatched', title: 'Order Shipped', desc: 'Handed over to courier.' },
+      { key: 'in_transit', title: 'In Transit', desc: 'Order is on the way.' },
+      { key: 'delivered', title: 'Delivered', desc: 'Delivered to customer.' }
+    ];
+
+    function buildAdminTrackCardHTML(o) {
+      const isReturn = o.status === 'returned';
+      const steps = isReturn
+        ? [...ADMIN_TRACK_STEPS, { key: 'returned', title: 'Return Requested', desc: 'Return initiated & routed to hub.' }]
+        : ADMIN_TRACK_STEPS;
+      const curIdx = Math.max(0, steps.findIndex(s => s.key === o.status));
+      const placed = new Date(o.placed_at || Date.now());
+      const eta = new Date(placed.getTime() + 3 * 86400000).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+      const timeline = steps.map((s, i) => {
+        const done = i < curIdx, cur = i === curIdx;
+        return `<div style="display:flex;gap:12px;padding:8px 0;">
+          <div style="width:24px;height:24px;border-radius:50%;border:2px solid ${cur?'var(--orange)':done?'var(--green)':'var(--border-2)'};background:${done?'rgba(34,197,94,0.15)':cur?'var(--orange-dim)':'var(--bg-card)'};display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;color:${done?'var(--green)':cur?'var(--orange)':'var(--text-dim)'};flex-shrink:0;">${i<=curIdx?'✓':''}</div>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:${cur?'var(--orange)':done?'var(--text)':'var(--text-dim)'};">${s.title}</div>
+            <div style="font-size:0.75rem;color:var(--text-dim);">${s.desc}</div>
+          </div>
+        </div>`;
+      }).join('');
+      return `
+        <div style="background:var(--bg-card);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">
+            <div>
+              <div style="font-size:1.15rem;font-weight:800;">Track order #${o.id}</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">${formatDate(o.placed_at)} · ${escHtml(o.product_name)} (Qty ${o.quantity})</div>
+            </div>
+            <button class="approve-btn" onclick="openOrderStatus(${o.id})" style="border-color:var(--orange);color:var(--orange);padding:6px 12px;border-radius:8px;background:var(--bg);cursor:pointer;font-size:0.78rem;font-weight:700;">⚡ Update Status</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+            <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:12px;padding:12px;">
+              <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:4px;">Status</div>
+              <div style="font-weight:700;color:var(--green);">${escHtml(steps[curIdx]?.title || o.status)}</div>
+            </div>
+            <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);border-radius:12px;padding:12px;">
+              <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:4px;">Estimated delivery date</div>
+              <div style="font-weight:700;color:#93C5FD;">${eta}</div>
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">👤 ${escHtml(o.customer_name || 'Customer')} · 📍 ${escHtml(o.address)}</div>
+          ${(o.courier_name || o.awb_number) ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">🚚 Courier: <strong>${escHtml(o.courier_name || 'Partner')}</strong> ${o.awb_number ? `· AWB: <strong>${escHtml(o.awb_number)}</strong>` : ''}</div>` : ''}
+          ${o.tracking_note ? `<div style="font-size:0.8rem;color:var(--orange);background:var(--orange-dim);padding:8px 12px;border-radius:8px;margin-bottom:12px;">📌 ${escHtml(o.tracking_note)}</div>` : ''}
+          <div style="font-size:0.85rem;font-weight:700;margin:14px 0 6px;">Tracking details</div>
+          <div>${timeline}</div>
+        </div>`;
+    }
+
+    async function loadTrackingPage() {
+      const [oRes, rRes] = await Promise.all([
+        fetch(`${API}/orders`, { headers: authHeader() }),
+        fetch(`${API}/returns`, { headers: authHeader() })
+      ]);
+      const orders = oRes.ok ? await oRes.json() : [];
+      const returns = rRes.ok ? await rRes.json() : [];
+
+      const oWrap = document.getElementById('adminTrackOrdersList');
+      oWrap.innerHTML = orders.length ? orders.slice(0, 8).map(o => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">
+          <div>
+            <div style="font-size:0.84rem;font-weight:700;">#${o.id} · ${escHtml(o.product_name)}</div>
+            <div style="font-size:0.74rem;color:var(--text-dim);">${escHtml(o.customer_name || 'Customer')} · ${orderStatusBadge(o.status)}</div>
+          </div>
+          <button class="view-btn" onclick="selectAdminTrack(${o.id})" style="padding:5px 10px;border-radius:7px;border:1px solid var(--border-2);background:var(--bg);color:var(--orange);font-size:0.76rem;font-weight:700;cursor:pointer;">🗺️ Track</button>
+        </div>`).join('') : `<p style="font-size:0.84rem;color:var(--text-dim);">No orders yet.</p>`;
+
+      const rWrap = document.getElementById('adminReturnsList');
+      rWrap.innerHTML = returns.length ? returns.slice(0, 6).map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">
+          <div>
+            <div style="font-size:0.84rem;font-weight:700;">Order #${r.order_id} · ${escHtml(r.product_name)}</div>
+            <div style="font-size:0.74rem;color:var(--text-dim);">${escHtml(r.reason || 'Return requested')} · ${escHtml(r.status)}</div>
+          </div>
+          ${r.status !== 'restock_approved'
+            ? `<button onclick="approveAdminReturn(${r.id})" style="padding:5px 10px;border-radius:7px;border:1px solid rgba(34,197,94,0.35);background:rgba(34,197,94,0.1);color:var(--green);font-size:0.74rem;font-weight:700;cursor:pointer;">✓ Restock</button>`
+            : `<span class="s-badge approved">Restocked</span>`}
+        </div>`).join('') : `<p style="font-size:0.84rem;color:var(--text-dim);">No returns logged.</p>`;
+
+      if (orders.length && !document.getElementById('adminTrackInput').value) {
+        document.getElementById('adminTrackInput').value = orders[0].id;
+        adminTrackOrder();
+      }
+    }
+
+    function selectAdminTrack(id) {
+      document.getElementById('adminTrackInput').value = id;
+      adminTrackOrder();
+    }
+
+    async function adminTrackOrder() {
+      const id = document.getElementById('adminTrackInput').value.trim();
+      const box = document.getElementById('adminTrackResult');
+      if (!id) return;
+      box.innerHTML = `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;color:var(--text-dim);">Loading…</div>`;
+      const res = await fetch(`${API}/orders/${id}`, { headers: authHeader() });
+      const o = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div style="background:var(--bg-card);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius-lg);padding:24px;color:var(--red);">${escHtml(o.error || 'Order not found')}</div>`;
+        return;
+      }
+      box.innerHTML = buildAdminTrackCardHTML(o);
+    }
+
+    async function approveAdminReturn(retId) {
+      const res = await fetch(`${API}/returns/${retId}`, {
+        method: 'PATCH',
+        headers: { ...authHeader(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'restock_approved', decision: 'restock' })
+      });
+      if (res.ok) loadTrackingPage();
+    }
+
     async function openOrderDetail(id) {
       const res = await fetch(`${API}/orders/${id}`, { headers: authHeader() });
       const o   = await res.json();
-      const STEPS = ['placed','confirmed','packing','packed','dispatched','in_transit','delivered'];
-      const curIdx = STEPS.indexOf(o.status);
-      const timeline = STEPS.map((s,i) => {
-        const cls = i < curIdx ? 'done' : i === curIdx ? 'current' : '';
-        const labels = { placed:'Placed',confirmed:'Confirmed',packing:'Packing',packed:'Packed & Labelled',dispatched:'Dispatched',in_transit:'In Transit',delivered:'Delivered' };
-        const dot = i <= curIdx ? '✓' : (i+1).toString();
-        return `<div style="display:flex;gap:10px;padding:8px 0;">
-          <div style="width:24px;height:24px;border-radius:50%;border:2px solid ${i===curIdx?'var(--orange)':i<curIdx?'var(--green)':'var(--border)'};background:${i<curIdx?'rgba(34,197,94,0.15)':i===curIdx?'var(--orange-dim)':'var(--bg-card)'};display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:${i<curIdx?'var(--green)':i===curIdx?'var(--orange)':'var(--text-dim)'};flex-shrink:0;">${dot}</div>
-          <div style="font-size:0.83rem;font-weight:600;padding-top:3px;color:${i===curIdx?'var(--orange)':i<curIdx?'var(--text)':'var(--text-dim)'};">${labels[s]}</div>
-        </div>`;
-      }).join('');
-      document.getElementById('viewContent').innerHTML = `
-        <div class="detail-row"><span>Product</span><strong>${o.product_name}</strong></div>
-        <div class="detail-row"><span>Customer</span><strong>${o.customer_name} (${o.customer_email})</strong></div>
-        <div class="detail-row"><span>Quantity</span><strong>${o.quantity}</strong></div>
-        <div class="detail-row"><span>Total</span><strong>₹${o.total_price}</strong></div>
-        <div class="detail-row"><span>Address</span><strong>${o.address}</strong></div>
-        <div class="detail-row"><span>Status</span>${orderStatusBadge(o.status)}</div>
-        ${o.tracking_note ? `<div class="detail-row"><span>Tracking note</span><strong>${o.tracking_note}</strong></div>` : ''}
-        <div class="detail-row"><span>Placed</span><strong>${formatDate(o.placed_at)}</strong></div>
-        <div style="margin-top:16px;"><strong style="font-size:0.85rem;">Fulfillment Timeline</strong><div style="margin-top:10px;">${timeline}</div></div>`;
+      document.getElementById('viewContent').innerHTML = buildAdminTrackCardHTML(o);
       document.getElementById('viewModal').classList.add('open');
     }
 
     async function confirmOrderStatus() {
-      const id     = document.getElementById('orderStatusId').value;
-      const status = document.getElementById('orderStatusSelect').value;
-      const note   = document.getElementById('orderStatusNote').value.trim();
-      const btn    = document.getElementById('orderStatusBtn');
-      const errEl  = document.getElementById('orderStatusErr');
+      const id      = document.getElementById('orderStatusId').value;
+      const status  = document.getElementById('orderStatusSelect').value;
+      const courier = document.getElementById('orderStatusCourier').value.trim();
+      const awb     = document.getElementById('orderStatusAwb').value.trim();
+      const note    = document.getElementById('orderStatusNote').value.trim();
+      const btn     = document.getElementById('orderStatusBtn');
+      const errEl   = document.getElementById('orderStatusErr');
       btn.disabled=true; btn.textContent='Updating…';
       try {
         const res = await fetch(`${API}/orders/${id}/status`, {
           method:'PATCH',
           headers:{...authHeader(),'Content-Type':'application/json'},
-          body: JSON.stringify({ status, tracking_note: note })
+          body: JSON.stringify({ status, tracking_note: note, courier_name: courier, awb_number: awb })
         });
         if (!res.ok) { const d=await res.json(); errEl.textContent=d.error; errEl.classList.add('show'); return; }
         closeModal('orderStatusModal');
@@ -926,30 +1143,27 @@
         const f = activeFilter ? activeFilter.textContent.trim() : 'all';
         const fmap = { 'All':'all','📋 Placed':'placed','✅ Confirmed':'confirmed','📦 Packing':'packing','🚀 Dispatched':'dispatched','🚚 In Transit':'in_transit','✅ Delivered':'delivered' };
         loadOrders(fmap[f] || 'all');
+        if (document.getElementById('page-tracking').classList.contains('active')) loadTrackingPage();
       } catch { errEl.textContent='Server error'; errEl.classList.add('show'); }
       finally { btn.disabled=false; btn.textContent='Update Status'; }
     }
 
     // ── Analytics ──────────────────────────────
     async function loadAnalytics() {
-      const [oRes, pRes] = await Promise.all([
-        fetch(`${API}/orders/admin/stats`, { headers: authHeader() }),
-        fetch(`${API}/products/admin/stats`, { headers: authHeader() })
+      const [oRes] = await Promise.all([
+        fetch(`${API}/orders/admin/stats`, { headers: authHeader() })
       ]);
       const oData = await oRes.json();
-      const pData = await pRes.json();
 
-      const active = (oData.statuses.confirmed||0)+(oData.statuses.packing||0)+(oData.statuses.packed||0)+(oData.statuses.dispatched||0)+(oData.statuses.in_transit||0);
-      document.getElementById('an-total').textContent     = oData.total;
-      document.getElementById('an-delivered').textContent = oData.statuses.delivered || 0;
-      document.getElementById('an-active').textContent    = active;
-      document.getElementById('an-revenue').textContent   = `₹${Number(oData.revenue).toFixed(0)}`;
+      document.getElementById('an-total').textContent   = oData.total || 0;
+      document.getElementById('an-revenue').textContent = `₹${Math.round(Number(oData.revenue || 0))}`;
+      document.getElementById('an-aov').textContent     = `₹${Math.round(Number(oData.avg_order_value || 0))}`;
+      document.getElementById('an-costs').textContent   = `₹${Math.round(Number(oData.fulfilment_costs || 0))}`;
 
-      // Status breakdown bars
       const statusLabels = { placed:'Placed', confirmed:'Confirmed', packing:'Packing', packed:'Packed', dispatched:'Dispatched', in_transit:'In Transit', delivered:'Delivered', returned:'Returned' };
       const statusColors = { placed:'#64748B', confirmed:'#3B82F6', packing:'#F59E0B', packed:'#F59E0B', dispatched:'#FF6B2B', in_transit:'#3B82F6', delivered:'#22C55E', returned:'#EF4444' };
-      const max = Math.max(1, ...Object.values(oData.statuses));
-      document.getElementById('statusChart').innerHTML = Object.entries(oData.statuses).map(([k,v]) => `
+      const max = Math.max(1, ...Object.values(oData.statuses || {}));
+      document.getElementById('statusChart').innerHTML = Object.entries(oData.statuses || {}).map(([k,v]) => `
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
           <span style="width:88px;font-size:0.76rem;color:var(--text-muted);">${statusLabels[k]||k}</span>
           <div style="flex:1;height:8px;background:var(--border-2);border-radius:100px;overflow:hidden;">
@@ -958,19 +1172,40 @@
           <span style="width:24px;font-size:0.76rem;font-weight:700;color:var(--text);text-align:right;">${v}</span>
         </div>`).join('');
 
-      // 7-day trend
       const trend = oData.trend || [];
       const maxT  = Math.max(1, ...trend.map(t => t.count));
       document.getElementById('trendChart').innerHTML = trend.length
-        ? `<div style="display:flex;align-items:flex-end;gap:8px;height:100px;">
+        ? `<div style="display:flex;align-items:flex-end;gap:8px;height:110px;">
             ${trend.map(t => `
               <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
-                <div style="width:100%;background:var(--orange);border-radius:4px 4px 0 0;height:${Math.max(4,(t.count/maxT)*90)}px;"></div>
-                <span style="font-size:0.65rem;color:var(--text-dim);">${t.day.slice(5)}</span>
                 <span style="font-size:0.7rem;font-weight:700;color:var(--text);">${t.count}</span>
+                <div style="width:100%;background:var(--orange);border-radius:4px 4px 0 0;height:${Math.max(6,(t.count/maxT)*82)}px;"></div>
+                <span style="font-size:0.65rem;color:var(--text-dim);">${t.day.slice(5)}</span>
               </div>`).join('')}
           </div>`
         : `<p style="color:var(--text-dim);font-size:0.84rem;">No orders in the last 7 days yet.</p>`;
+
+      const cats = oData.by_category || [];
+      const maxC = Math.max(1, ...cats.map(c => c.revenue || 0));
+      document.getElementById('categoryChart').innerHTML = cats.length ? cats.map(c => `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <span style="width:100px;font-size:0.78rem;color:var(--text-muted);">${escHtml(c.category)}</span>
+          <div style="flex:1;height:8px;background:var(--border-2);border-radius:100px;overflow:hidden;">
+            <div style="width:${(c.revenue/maxC)*100}%;height:100%;background:var(--green);border-radius:100px;"></div>
+          </div>
+          <span style="width:70px;font-size:0.78rem;font-weight:700;text-align:right;">₹${Math.round(c.revenue)}</span>
+        </div>`).join('') : `<p style="color:var(--text-dim);font-size:0.84rem;">No category order data yet.</p>`;
+
+      const locs = oData.top_locations || [];
+      const maxL = Math.max(1, ...locs.map(l => l.count || 0));
+      document.getElementById('locationChart').innerHTML = locs.length ? locs.map(l => `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <span style="width:120px;font-size:0.78rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(l.location)}</span>
+          <div style="flex:1;height:8px;background:var(--border-2);border-radius:100px;overflow:hidden;">
+            <div style="width:${(l.count/maxL)*100}%;height:100%;background:var(--blue);border-radius:100px;"></div>
+          </div>
+          <span style="width:32px;font-size:0.78rem;font-weight:700;text-align:right;">${l.count}</span>
+        </div>`).join('') : `<p style="color:var(--text-dim);font-size:0.84rem;">No destination data yet.</p>`;
     }
 
     // ── Feedback ───────────────────────────────
