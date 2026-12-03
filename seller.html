@@ -66,61 +66,25 @@
     }
     .logout-btn:hover { color: var(--red); }
 
-    /* Mobile tab bar */
-    .mobile-tabs {
-      display: none;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-    .mobile-tab {
-      white-space: nowrap;
-      padding: 7px 14px;
-      border-radius: 100px;
-      border: 1px solid var(--border-2);
-      background: var(--bg-card);
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mobile-tab.active {
-      border-color: var(--orange);
-      color: var(--orange);
-      background: var(--orange-dim);
-    }
-
     /* Main */
     .dash-main {
       flex: 1;
       margin-left: 240px;
       padding: 32px;
       max-width: 1200px;
-      min-width: 0;
     }
     .page { display: none; }
     .page.active { display: block; }
 
-    .page-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
-    }
     .page-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
     .page-sub   { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 28px; }
-    .page-head .page-sub { margin-bottom: 0; }
 
     /* Stats row */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 32px;
     }
     .stat-card {
       background: var(--bg-card);
@@ -128,151 +92,11 @@
       border-radius: var(--radius);
       padding: 20px;
     }
-    .stat-card .s-num  { font-family: 'Sora', sans-serif; font-size: 1.85rem; font-weight: 800; color: var(--text); }
+    .stat-card .s-num  { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text); }
     .stat-card .s-label{ font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; }
     .stat-card.pending  .s-num { color: var(--yellow); }
     .stat-card.approved .s-num { color: var(--green); }
     .stat-card.rejected .s-num { color: var(--red); }
-    .stat-card.orange   .s-num { color: var(--orange); }
-
-    /* Charts & Panel cards */
-    .insights-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
-      gap: 20px;
-      margin-bottom: 28px;
-    }
-    .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-    }
-    .panel-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .panel-sub {
-      font-size: 0.78rem;
-      color: var(--text-dim);
-      margin-bottom: 18px;
-    }
-
-    /* Data table */
-    .data-table-wrap {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow-x: auto;
-      margin-bottom: 28px;
-    }
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-    }
-    table.data-table th {
-      text-align: left;
-      padding: 12px 16px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      background: var(--bg-card-2);
-      border-bottom: 1px solid var(--border);
-    }
-    table.data-table td {
-      padding: 13px 16px;
-      font-size: 0.85rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-    table.data-table tr:last-child td { border-bottom: none; }
-    table.data-table tbody tr:hover { background: rgba(255,255,255,0.02); }
-
-    /* Filter & search bar */
-    .toolbar {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .search-input {
-      background: var(--bg-card);
-      border: 1px solid var(--border-2);
-      border-radius: 10px;
-      padding: 9px 14px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.85rem;
-      min-width: 240px;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--orange); }
-    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .filter-pill {
-      padding: 7px 14px;
-      border-radius: 100px;
-      border: 1px solid var(--border-2);
-      background: var(--bg-card);
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .filter-pill.active {
-      border-color: var(--orange);
-      color: var(--orange);
-      background: var(--orange-dim);
-    }
-
-    /* Donut chart */
-    .donut-wrap {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .donut-legend { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 140px; }
-    .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; }
-    .legend-left { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
-    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
-
-    /* Cashflow bars */
-    .cash-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 14px;
-      height: 150px;
-      padding-top: 12px;
-    }
-    .cash-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      height: 100%;
-      justify-content: flex-end;
-    }
-    .cash-pair {
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      height: 110px;
-      width: 100%;
-      justify-content: center;
-    }
-    .cash-bar {
-      width: 14px;
-      border-radius: 4px 4px 0 0;
-      min-height: 4px;
-      transition: height 0.4s ease;
-    }
 
     /* Product cards grid */
     .products-grid {
@@ -312,22 +136,21 @@
     .product-card .p-prices strong { color: var(--orange); font-size: 0.95rem; }
     .admin-price { color: var(--green) !important; }
     .product-card .p-actions { display: flex; gap: 8px; }
-    .p-actions button, .tbl-btn {
-      padding: 7px 11px;
+    .p-actions button {
+      flex: 1;
+      padding: 8px;
       border-radius: 8px;
-      border: 1px solid var(--border-2);
+      border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: var(--transition);
       font-family: inherit;
     }
-    .p-actions button { flex: 1; padding: 8px; }
-    .p-actions .edit-btn:hover, .tbl-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
-    .p-actions .del-btn:hover, .tbl-btn.warn:hover  { border-color: var(--red); color: var(--red); background: rgba(239,68,68,0.1); }
-    .tbl-btn.track:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-dim); }
+    .p-actions .edit-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+    .p-actions .del-btn:hover  { border-color: var(--red); color: var(--red); background: rgba(239,68,68,0.1); }
 
     /* Status badge */
     .s-badge {
@@ -338,59 +161,11 @@
       font-weight: 700;
       padding: 3px 10px;
       border-radius: 100px;
-      white-space: nowrap;
+      margin-bottom: 8px;
     }
-    .product-card .s-badge { margin-bottom: 8px; }
     .s-badge.pending  { background: rgba(245,158,11,0.15); color: var(--yellow); }
     .s-badge.approved { background: rgba(34,197,94,0.15); color: var(--green); }
     .s-badge.rejected { background: rgba(239,68,68,0.15); color: var(--red); }
-    .s-badge.info     { background: var(--blue-dim); color: #93C5FD; }
-    .s-badge.orange   { background: var(--orange-dim); color: var(--orange); }
-
-    /* Tracking timeline */
-    .track-cards-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .track-mini-card {
-      border-radius: 12px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-    }
-    .track-mini-card.green { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); }
-    .track-mini-card.blue  { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.25); }
-    .tl-list { display: flex; flex-direction: column; }
-    .tl-row { display: flex; gap: 12px; position: relative; padding-bottom: 18px; }
-    .tl-row:last-child { padding-bottom: 0; }
-    .tl-row:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      left: 11px;
-      top: 26px;
-      bottom: 0;
-      width: 2px;
-      background: var(--border-2);
-    }
-    .tl-row.done:not(:last-child)::after { background: var(--green); }
-    .tl-dot {
-      width: 24px; height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--border-2);
-      background: var(--bg-card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: var(--text-dim);
-      flex-shrink: 0;
-      z-index: 1;
-    }
-    .tl-row.done .tl-dot    { border-color: var(--green); background: rgba(34,197,94,0.16); color: var(--green); }
-    .tl-row.current .tl-dot { border-color: var(--orange); background: var(--orange-dim); color: var(--orange); }
 
     /* Modal */
     .modal-overlay {
@@ -408,14 +183,14 @@
       background: var(--bg-card);
       border: 1px solid var(--border-2);
       border-radius: var(--radius-lg);
-      padding: 32px;
+      padding: 36px;
       width: 100%;
       max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
       position: relative;
     }
-    .modal h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 18px; }
+    .modal h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; }
     .modal-close {
       position: absolute;
       top: 16px; right: 20px;
@@ -427,15 +202,15 @@
       line-height: 1;
     }
     .modal-close:hover { color: var(--text); }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
     .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
     .form-group input, .form-group textarea, .form-group select {
       background: var(--bg);
       border: 1px solid var(--border-2);
       border-radius: 10px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       font-family: 'Inter', sans-serif;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--text);
       outline: none;
       transition: var(--transition);
@@ -445,9 +220,8 @@
       border-color: var(--orange);
       box-shadow: 0 0 0 3px rgba(255,107,43,0.15);
     }
-    .form-group textarea { resize: vertical; min-height: 84px; }
+    .form-group textarea { resize: vertical; min-height: 90px; }
     .form-group select option { background: var(--bg-card); }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .img-preview {
       width: 100%; height: 160px;
       border: 2px dashed var(--border-2);
@@ -481,12 +255,12 @@
 
     .empty-state {
       text-align: center;
-      padding: 48px 20px;
+      padding: 60px 20px;
       color: var(--text-muted);
     }
-    .empty-state .e-icon { font-size: 3rem; margin-bottom: 12px; }
-    .empty-state h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
-    .empty-state p  { font-size: 0.86rem; }
+    .empty-state .e-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .empty-state p  { font-size: 0.88rem; }
 
     .reject-reason {
       background: rgba(239,68,68,0.08);
@@ -498,16 +272,10 @@
       margin-top: 8px;
     }
 
-    @media (max-width: 960px) {
-      .insights-grid { grid-template-columns: 1fr; }
-    }
     @media (max-width: 768px) {
       .dash-sidebar { display: none; }
-      .mobile-tabs { display: flex; }
       .dash-main { margin-left: 0; padding: 20px; }
       .stats-row { grid-template-columns: repeat(2, 1fr); }
-      .form-row-2 { grid-template-columns: 1fr; }
-      .track-cards-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -541,15 +309,6 @@
       <div class="nav-item active" onclick="showPage('overview')" id="nav-overview">
         <span class="icon">📊</span> Overview
       </div>
-      <div class="nav-item" onclick="showPage('inventory')" id="nav-inventory">
-        <span class="icon">🗃️</span> Inventory
-      </div>
-      <div class="nav-item" onclick="showPage('orders')" id="nav-orders">
-        <span class="icon">🚚</span> Orders &amp; Tracking
-      </div>
-      <div class="nav-item" onclick="showPage('costs')" id="nav-costs">
-        <span class="icon">💰</span> Costs &amp; Billing
-      </div>
       <div class="nav-item" onclick="showPage('products')" id="nav-products">
         <span class="icon">📦</span> My Products
       </div>
@@ -563,150 +322,31 @@
 
     <!-- Main content -->
     <main class="dash-main">
-      <div class="mobile-tabs">
-        <button class="mobile-tab active" data-tab="overview" onclick="showPage('overview')">📊 Overview</button>
-        <button class="mobile-tab" data-tab="inventory" onclick="showPage('inventory')">🗃️ Inventory</button>
-        <button class="mobile-tab" data-tab="orders" onclick="showPage('orders')">🚚 Orders</button>
-        <button class="mobile-tab" data-tab="costs" onclick="showPage('costs')">💰 Costs</button>
-        <button class="mobile-tab" data-tab="products" onclick="showPage('products')">📦 Products</button>
-        <button class="mobile-tab" data-tab="add" onclick="showPage('add')">➕ Add</button>
-      </div>
 
       <!-- OVERVIEW PAGE -->
       <div class="page active" id="page-overview">
-        <div class="page-head">
-          <div>
-            <div class="page-title">Seller Dashboard</div>
-            <div class="page-sub" id="welcomeMsg">Inventory, orders and fulfilment costs at a glance.</div>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn--ghost" onclick="openInboundModal()">📥 Send Stock</button>
-            <button class="btn btn--primary" onclick="openCreateOrderModal()">+ Create Order</button>
-          </div>
-        </div>
-
+        <div class="page-title">Overview</div>
+        <div class="page-sub" id="welcomeMsg">Welcome back!</div>
         <div class="stats-row">
           <div class="stat-card">
             <div class="s-num" id="st-total">—</div>
             <div class="s-label">Total Products</div>
           </div>
-          <div class="stat-card approved">
-            <div class="s-num" id="st-instock">—</div>
-            <div class="s-label">In Stock SKUs</div>
-          </div>
           <div class="stat-card pending">
-            <div class="s-num" id="st-lowstock">—</div>
-            <div class="s-label">Low / Out of Stock</div>
+            <div class="s-num" id="st-pending">—</div>
+            <div class="s-label">Pending Review</div>
           </div>
-          <div class="stat-card orange">
-            <div class="s-num" id="st-costs">₹0</div>
-            <div class="s-label">Fulfilment Costs</div>
+          <div class="stat-card approved">
+            <div class="s-num" id="st-approved">—</div>
+            <div class="s-label">Approved & Live</div>
           </div>
-        </div>
-
-        <div class="insights-grid">
-          <div class="panel-card">
-            <div class="panel-title">Cash Flow &amp; Fulfilment Costs</div>
-            <div class="panel-sub">Order revenue vs. ShipNest fulfilment fees</div>
-            <div id="cashFlowPanel"></div>
-          </div>
-          <div class="panel-card">
-            <div class="panel-title">Inventory Alerts</div>
-            <div class="panel-sub">Live stock health across approved SKUs</div>
-            <div id="inventoryDonutPanel"></div>
+          <div class="stat-card rejected">
+            <div class="s-num" id="st-rejected">—</div>
+            <div class="s-label">Rejected</div>
           </div>
         </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3 style="font-size:1rem;font-weight:700;">Product Inventory</h3>
-          <button class="tbl-btn" onclick="showPage('inventory')">View full inventory →</button>
-        </div>
-        <div class="data-table-wrap" id="overviewInvTable"></div>
-
         <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;">Recent Products</h3>
         <div class="products-grid" id="recentProducts"></div>
-      </div>
-
-      <!-- INVENTORY PAGE -->
-      <div class="page" id="page-inventory">
-        <div class="page-head">
-          <div>
-            <div class="page-title">Inventory</div>
-            <div class="page-sub">Track hub stock levels, SKU locations and inbound shipments.</div>
-          </div>
-          <button class="btn btn--primary" onclick="openInboundModal()">📥 Schedule Inbound Stock</button>
-        </div>
-
-        <div class="stats-row">
-          <div class="stat-card"><div class="s-num" id="inv-total">0</div><div class="s-label">Approved SKUs</div></div>
-          <div class="stat-card approved"><div class="s-num" id="inv-in">0</div><div class="s-label">In Stock</div></div>
-          <div class="stat-card pending"><div class="s-num" id="inv-low">0</div><div class="s-label">Low Stock</div></div>
-          <div class="stat-card rejected"><div class="s-num" id="inv-out">0</div><div class="s-label">Out of Stock</div></div>
-        </div>
-
-        <div class="toolbar">
-          <input type="text" id="invSearch" class="search-input" placeholder="Search product or SKU…" oninput="renderInventoryTable()"/>
-          <div class="filter-pills">
-            <button class="filter-pill active" onclick="setInvFilter('all', this)">All</button>
-            <button class="filter-pill" onclick="setInvFilter('in', this)">In Stock</button>
-            <button class="filter-pill" onclick="setInvFilter('low', this)">Low Stock</button>
-            <button class="filter-pill" onclick="setInvFilter('out', this)">Out of Stock</button>
-          </div>
-        </div>
-
-        <div class="data-table-wrap" id="inventoryTableWrap"></div>
-
-        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Inbound Shipments</h3>
-        <div class="data-table-wrap" id="inboundTableWrap"></div>
-      </div>
-
-      <!-- ORDERS & TRACKING PAGE -->
-      <div class="page" id="page-orders">
-        <div class="page-head">
-          <div>
-            <div class="page-title">Orders &amp; Tracking</div>
-            <div class="page-sub">Create fulfilment orders, track live delivery status and manage returns.</div>
-          </div>
-          <button class="btn btn--primary" onclick="openCreateOrderModal()">+ Create Fulfilment Order</button>
-        </div>
-
-        <div class="toolbar">
-          <input type="text" id="ordSearch" class="search-input" placeholder="Search order # or customer…" oninput="renderSellerOrders()"/>
-          <div class="filter-pills">
-            <button class="filter-pill active" onclick="setOrdFilter('all', this)">All</button>
-            <button class="filter-pill" onclick="setOrdFilter('placed', this)">Placed</button>
-            <button class="filter-pill" onclick="setOrdFilter('packing', this)">Packing</button>
-            <button class="filter-pill" onclick="setOrdFilter('dispatched', this)">Dispatched</button>
-            <button class="filter-pill" onclick="setOrdFilter('delivered', this)">Delivered</button>
-            <button class="filter-pill" onclick="setOrdFilter('returned', this)">Returned</button>
-          </div>
-        </div>
-
-        <div class="data-table-wrap" id="sellerOrdersWrap"></div>
-      </div>
-
-      <!-- COSTS & BILLING PAGE -->
-      <div class="page" id="page-costs">
-        <div class="page-title">Costs &amp; Billing</div>
-        <div class="page-sub">Transparent per-order fulfilment, packaging, shipping and storage costs.</div>
-
-        <div class="stats-row" style="grid-template-columns:repeat(3,1fr);">
-          <div class="stat-card orange"><div class="s-num" id="cost-total">₹0</div><div class="s-label">Total Fulfilment Spend</div></div>
-          <div class="stat-card pending"><div class="s-num" id="cost-unpaid">₹0</div><div class="s-label">Unpaid Invoices</div></div>
-          <div class="stat-card approved"><div class="s-num" id="cost-count">0</div><div class="s-label">Recorded Charges</div></div>
-        </div>
-
-        <div class="panel-card" style="margin-bottom:24px;">
-          <div class="panel-title">Cost Breakdown by Category</div>
-          <div class="panel-sub">Distribution across fulfilment, packaging, courier and returns</div>
-          <div id="costBreakdown"></div>
-        </div>
-
-        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Recent Fulfilment Charges</h3>
-        <div class="data-table-wrap" id="chargesTableWrap"></div>
-
-        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Invoices</h3>
-        <div class="data-table-wrap" id="invoicesTableWrap"></div>
       </div>
 
       <!-- MY PRODUCTS PAGE -->
@@ -726,25 +366,19 @@
             <label>Product name *</label>
             <input type="text" id="addName" placeholder="e.g. Silver Hoop Earrings"/>
           </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label>SKU (optional)</label>
-              <input type="text" id="addSku" placeholder="e.g. SLV-EAR-01"/>
-            </div>
-            <div class="form-group">
-              <label>Category</label>
-              <select id="addCategory">
-                <option value="Jewellery">💍 Jewellery</option>
-                <option value="Clothing">👕 Clothing</option>
-                <option value="Gifts">🎁 Gifts</option>
-                <option value="Candles">🕯️ Candles</option>
-                <option value="Beauty">🧴 Beauty</option>
-                <option value="Home Decor">🏠 Home Décor</option>
-                <option value="Handmade">🎨 Handmade</option>
-                <option value="Accessories">📱 Accessories</option>
-                <option value="Other">📦 Other</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="addCategory">
+              <option value="Jewellery">💍 Jewellery</option>
+              <option value="Clothing">👕 Clothing</option>
+              <option value="Gifts">🎁 Gifts</option>
+              <option value="Candles">🕯️ Candles</option>
+              <option value="Beauty">🧴 Beauty</option>
+              <option value="Home Decor">🏠 Home Décor</option>
+              <option value="Handmade">🎨 Handmade</option>
+              <option value="Accessories">📱 Accessories</option>
+              <option value="Other">📦 Other</option>
+            </select>
           </div>
           <div class="form-group">
             <label>Description</label>
@@ -811,119 +445,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn btn--ghost" onclick="closeModal('editModal')">Cancel</button>
-        <button class="btn btn--primary" onclick="updateProduct()" id="editBtn">Save &amp; Resubmit</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Create Order Modal -->
-  <div class="modal-overlay" id="createOrderModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal('createOrderModal')">✕</button>
-      <h2>🚚 Create Fulfilment Order</h2>
-      <div class="error-inline" id="coError"></div>
-      <div class="form-group">
-        <label>Approved Product *</label>
-        <select id="coProduct"></select>
-      </div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>Quantity *</label>
-          <input type="number" id="coQty" value="1" min="1"/>
-        </div>
-        <div class="form-group">
-          <label>Packaging</label>
-          <select id="coPkg">
-            <option value="standard">Standard (₹5)</option>
-            <option value="branded">Branded Box (₹15)</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>Customer Name *</label>
-          <input type="text" id="coName" placeholder="e.g. Riya Sharma"/>
-        </div>
-        <div class="form-group">
-          <label>Customer Phone</label>
-          <input type="tel" id="coPhone" placeholder="+91 98765 43210"/>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Delivery Address *</label>
-        <textarea id="coAddress" placeholder="House no, street, city, pincode"></textarea>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn--ghost" onclick="closeModal('createOrderModal')">Cancel</button>
-        <button class="btn btn--primary" onclick="submitSellerOrder()" id="coBtn">Dispatch to Hub →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Inbound Stock Modal -->
-  <div class="modal-overlay" id="inboundModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal('inboundModal')">✕</button>
-      <h2>📥 Schedule Inbound Stock</h2>
-      <div class="error-inline" id="inbError"></div>
-      <div class="form-group">
-        <label>Approved Product *</label>
-        <select id="inbProduct"></select>
-      </div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>Quantity to Send *</label>
-          <input type="number" id="inbQty" value="20" min="1"/>
-        </div>
-        <div class="form-group">
-          <label>Delivery Method</label>
-          <select id="inbMethod">
-            <option value="drop_off">Drop-off at Hub</option>
-            <option value="collection">Rider Pickup</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Expected Date</label>
-        <input type="date" id="inbDate"/>
-      </div>
-      <div class="form-group">
-        <label>Notes</label>
-        <input type="text" id="inbNotes" placeholder="Carton count or special handling"/>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn--ghost" onclick="closeModal('inboundModal')">Cancel</button>
-        <button class="btn btn--primary" onclick="submitInbound()" id="inbBtn">Schedule Shipment →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tracking Modal (Card 3 UI) -->
-  <div class="modal-overlay" id="trackModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal('trackModal')">✕</button>
-      <div id="trackModalBody"></div>
-    </div>
-  </div>
-
-  <!-- Return Modal -->
-  <div class="modal-overlay" id="returnModal">
-    <div class="modal" style="max-width:460px;">
-      <button class="modal-close" onclick="closeModal('returnModal')">✕</button>
-      <h2>🔄 Request Return</h2>
-      <div class="error-inline" id="retError"></div>
-      <input type="hidden" id="retOrderId"/>
-      <div class="form-group">
-        <label>Return Reason *</label>
-        <textarea id="retReason" placeholder="e.g. Customer refused COD, size exchange, damaged in transit"></textarea>
-      </div>
-      <div class="form-group">
-        <label>Return AWB / Tracking (optional)</label>
-        <input type="text" id="retTracking" placeholder="e.g. RET-88421"/>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn--ghost" onclick="closeModal('returnModal')">Cancel</button>
-        <button class="btn btn--primary" onclick="submitReturn()" id="retBtn">Log Return →</button>
+        <button class="btn btn--primary" onclick="updateProduct()" id="editBtn">Save & Resubmit</button>
       </div>
     </div>
   </div>
@@ -933,39 +455,26 @@
     let token = localStorage.getItem('sn_token');
     let user  = JSON.parse(localStorage.getItem('sn_user') || 'null');
 
+    // Guard
     if (!token || !user || user.role !== 'seller') {
       window.location.href = '/login.html';
     }
 
-    document.getElementById('navStoreName').textContent  = user.brand_name || user.store_name || user.name;
-    document.getElementById('sideStoreName').textContent = user.brand_name || user.store_name || user.name;
+    // Set UI names
+    document.getElementById('navStoreName').textContent  = user.store_name || user.name;
+    document.getElementById('sideStoreName').textContent = user.store_name || user.name;
     document.getElementById('sideSellerEmail').textContent = user.email;
-    document.getElementById('welcomeMsg').textContent    = `Welcome back, ${user.name}! Inventory, orders and fulfilment costs.`;
-
-    let cachedProducts = [];
-    let cachedInventory = [];
-    let cachedOrders = [];
-    let invFilter = 'all';
-    let ordFilter = 'all';
+    document.getElementById('welcomeMsg').textContent    = `Welcome back, ${user.name}! Here's your dashboard.`;
 
     function authHeader() { return { 'Authorization': `Bearer ${token}` }; }
-    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function formatDate(str) {
-      if (!str) return '—';
-      return new Date(str).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
-    }
 
     function showPage(name) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.querySelectorAll('.mobile-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
       document.getElementById('page-' + name).classList.add('active');
-      document.getElementById('nav-' + name)?.classList.add('active');
-      if (name === 'overview')  loadOverview();
-      if (name === 'inventory') loadInventoryPage();
-      if (name === 'orders')    loadOrdersPage();
-      if (name === 'costs')     loadCostsPage();
-      if (name === 'products')  loadAllProducts();
+      document.getElementById('nav-'  + name).classList.add('active');
+      if (name === 'overview') loadOverview();
+      if (name === 'products') loadAllProducts();
     }
 
     function logout() {
@@ -979,7 +488,8 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
-        document.getElementById(previewId).innerHTML = `<img src="${e.target.result}" alt="preview"/>`;
+        const preview = document.getElementById(previewId);
+        preview.innerHTML = `<img src="${e.target.result}" alt="preview"/>`;
       };
       reader.readAsDataURL(file);
     }
@@ -989,30 +499,10 @@
       return `<span class="s-badge ${status}">${icons[status] || ''} ${status.charAt(0).toUpperCase()+status.slice(1)}</span>`;
     }
 
-    function stockStatus(item) {
-      const qty = Number(item.qty_on_hand || 0);
-      const thr = Number(item.low_stock_threshold || 5);
-      if (qty <= 0) return { key: 'out', label: 'Out of Stock', cls: 'rejected' };
-      if (qty <= thr) return { key: 'low', label: 'Low Stock', cls: 'pending' };
-      return { key: 'in', label: 'In Stock', cls: 'approved' };
-    }
-
-    function orderBadge(status) {
-      const map = {
-        placed:'Placed', confirmed:'Confirmed', packing:'Packing', packed:'Packed',
-        dispatched:'Shipped', in_transit:'In Transit', delivered:'Delivered', returned:'Returned'
-      };
-      const cls = {
-        placed:'pending', confirmed:'info', packing:'pending', packed:'orange',
-        dispatched:'orange', in_transit:'info', delivered:'approved', returned:'rejected'
-      };
-      return `<span class="s-badge ${cls[status]||'pending'}">${map[status]||status}</span>`;
-    }
-
     function productCardHTML(p, showActions = true) {
       const imgSrc = p.image ? `/uploads/products/${p.image}` : null;
       const imgHTML = imgSrc
-        ? `<div class="p-img"><img src="${imgSrc}" alt="${esc(p.name)}" onerror="this.parentElement.innerHTML='📦'"/></div>`
+        ? `<div class="p-img"><img src="${imgSrc}" alt="${p.name}" onerror="this.parentElement.innerHTML='📦'"/></div>`
         : `<div class="p-img">📦</div>`;
 
       const adminPriceHTML = p.admin_price
@@ -1020,7 +510,7 @@
         : `<span style="color:var(--text-dim);font-size:0.78rem;">Awaiting admin price</span>`;
 
       const rejectHTML = p.status === 'rejected' && p.reject_reason
-        ? `<div class="reject-reason">Reason: ${esc(p.reject_reason)}</div>` : '';
+        ? `<div class="reject-reason">Reason: ${p.reject_reason}</div>` : '';
 
       const actionsHTML = showActions && p.status !== 'approved' ? `
         <div class="p-actions">
@@ -1036,8 +526,8 @@
           ${imgHTML}
           <div class="p-body">
             ${statusBadge(p.status)}
-            <div class="p-name">${esc(p.name)}</div>
-            <div class="p-cat">${esc(p.category)} · ${esc(p.sku || 'SKU')}</div>
+            <div class="p-name">${p.name}</div>
+            <div class="p-cat">${p.category}</div>
             <div class="p-prices">
               <span>Your price: <strong>₹${p.seller_price}</strong></span>
               ${adminPriceHTML}
@@ -1049,296 +539,38 @@
     }
 
     async function loadOverview() {
-      const [pRes, iRes, oRes, bRes] = await Promise.all([
-        fetch(`${API}/products/seller`, { headers: authHeader() }),
-        fetch(`${API}/inventory`, { headers: authHeader() }),
-        fetch(`${API}/orders/seller/stats`, { headers: authHeader() }),
-        fetch(`${API}/billing/summary`, { headers: authHeader() })
-      ]);
-      const products = await pRes.json();
-      const inventory = iRes.ok ? await iRes.json() : [];
-      const oStats = oRes.ok ? await oRes.json() : { revenue: 0, fulfilment_costs: 0, total: 0 };
-      const bStats = bRes.ok ? await bRes.json() : { total_spend: 0 };
-
-      cachedProducts = products;
-      cachedInventory = inventory;
-
-      const inCount  = inventory.filter(i => stockStatus(i).key === 'in').length;
-      const lowCount = inventory.filter(i => stockStatus(i).key === 'low').length;
-      const outCount = inventory.filter(i => stockStatus(i).key === 'out').length;
-      const totalSpend = Math.max(Number(bStats.total_spend || 0), Number(oStats.fulfilment_costs || 0));
-
-      document.getElementById('st-total').textContent    = products.length;
-      document.getElementById('st-instock').textContent  = inCount;
-      document.getElementById('st-lowstock').textContent = lowCount + outCount;
-      document.getElementById('st-costs').textContent    = `₹${Math.round(totalSpend)}`;
-
-      // Cash Flow chart
-      const rev = Number(oStats.revenue || 0);
-      const net = Math.max(0, rev - totalSpend);
-      const maxVal = Math.max(100, rev, totalSpend);
-      const bars = [
-        { label: 'Order GMV', val: rev, color: 'var(--green)' },
-        { label: 'Fulfilment Cost', val: totalSpend, color: 'var(--orange)' },
-        { label: 'Net Margin', val: net, color: 'var(--blue)' },
-      ];
-      document.getElementById('cashFlowPanel').innerHTML = `
-        <div style="display:flex;gap:18px;margin-bottom:14px;flex-wrap:wrap;">
-          <div><div style="font-size:0.72rem;color:var(--text-dim);">Total Orders</div><div style="font-weight:800;font-size:1.15rem;">${oStats.total || 0}</div></div>
-          <div><div style="font-size:0.72rem;color:var(--text-dim);">Gross Revenue</div><div style="font-weight:800;font-size:1.15rem;color:var(--green);">₹${Math.round(rev)}</div></div>
-          <div><div style="font-size:0.72rem;color:var(--text-dim);">Fulfilment Costs</div><div style="font-weight:800;font-size:1.15rem;color:var(--orange);">₹${Math.round(totalSpend)}</div></div>
-        </div>
-        <div class="cash-bars">
-          ${bars.map(b => `
-            <div class="cash-col">
-              <div style="font-size:0.74rem;font-weight:700;">₹${Math.round(b.val)}</div>
-              <div class="cash-pair">
-                <div class="cash-bar" style="width:32px;height:${Math.max(8, (b.val / maxVal) * 95)}px;background:${b.color};"></div>
-              </div>
-              <div style="font-size:0.74rem;color:var(--text-muted);">${b.label}</div>
-            </div>`).join('')}
-        </div>`;
-
-      // Donut chart
-      const totalInv = Math.max(1, inCount + lowCount + outCount);
-      const pIn  = (inCount / totalInv) * 100;
-      const pLow = (lowCount / totalInv) * 100;
-      const pOut = (outCount / totalInv) * 100;
-      const r = 42, circ = 2 * Math.PI * r;
-      const dIn  = (pIn / 100) * circ;
-      const dLow = (pLow / 100) * circ;
-      const dOut = (pOut / 100) * circ;
-
-      document.getElementById('inventoryDonutPanel').innerHTML = `
-        <div class="donut-wrap">
-          <svg width="120" height="120" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--border-2)" stroke-width="14"/>
-            ${inCount ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#22C55E" stroke-width="14" stroke-dasharray="${dIn} ${circ}" transform="rotate(-90 60 60)"/>` : ''}
-            ${lowCount ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#F59E0B" stroke-width="14" stroke-dasharray="${dLow} ${circ}" stroke-dashoffset="${-dIn}" transform="rotate(-90 60 60)"/>` : ''}
-            ${outCount ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#EF4444" stroke-width="14" stroke-dasharray="${dOut} ${circ}" stroke-dashoffset="${-(dIn + dLow)}" transform="rotate(-90 60 60)"/>` : ''}
-            <text x="60" y="57" text-anchor="middle" fill="#F1F5F9" font-size="18" font-weight="800" font-family="Sora,sans-serif">${inventory.length}</text>
-            <text x="60" y="73" text-anchor="middle" fill="#64748B" font-size="10">SKUs</text>
-          </svg>
-          <div class="donut-legend">
-            <div class="legend-item"><span class="legend-left"><span class="legend-dot" style="background:#22C55E;"></span>In Stock</span><strong>${inCount}</strong></div>
-            <div class="legend-item"><span class="legend-left"><span class="legend-dot" style="background:#F59E0B;"></span>Low Stock</span><strong>${lowCount}</strong></div>
-            <div class="legend-item"><span class="legend-left"><span class="legend-dot" style="background:#EF4444;"></span>Out of Stock</span><strong>${outCount}</strong></div>
-          </div>
-        </div>`;
-
-      // Overview inventory table
-      const ovWrap = document.getElementById('overviewInvTable');
-      if (!inventory.length) {
-        ovWrap.innerHTML = `<div class="empty-state"><div class="e-icon">🗃️</div><h3>No approved SKUs in inventory yet</h3><p>Submit a product and once approved it appears here.</p></div>`;
-      } else {
-        ovWrap.innerHTML = buildInventoryTableHTML(inventory.slice(0, 5));
-      }
-
+      const res = await fetch(`${API}/products/seller`, { headers: authHeader() });
+      const products = await res.json();
+      const total    = products.length;
+      const pending  = products.filter(p => p.status === 'pending').length;
+      const approved = products.filter(p => p.status === 'approved').length;
+      const rejected = products.filter(p => p.status === 'rejected').length;
+      document.getElementById('st-total').textContent    = total;
+      document.getElementById('st-pending').textContent  = pending;
+      document.getElementById('st-approved').textContent = approved;
+      document.getElementById('st-rejected').textContent = rejected;
       const recent = products.slice(0, 4);
       const container = document.getElementById('recentProducts');
-      container.innerHTML = recent.length
-        ? recent.map(p => productCardHTML(p)).join('')
-        : `<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">📦</div><h3>No products yet</h3><p>Add your first product to get started.</p></div>`;
-    }
-
-    function buildInventoryTableHTML(rows) {
-      return `
-        <table class="data-table">
-          <thead>
-            <tr><th>Product</th><th>SKU</th><th>Category</th><th>Location</th><th>On Hand</th><th>Status</th></tr>
-          </thead>
-          <tbody>
-            ${rows.map(item => {
-              const st = stockStatus(item);
-              return `<tr>
-                <td><strong>${esc(item.name)}</strong></td>
-                <td style="color:var(--text-dim);font-family:monospace;">${esc(item.sku)}</td>
-                <td>${esc(item.category || 'Other')}</td>
-                <td>${esc(item.bin_location || 'Hub-A1')}</td>
-                <td><strong>${item.qty_on_hand}</strong></td>
-                <td><span class="s-badge ${st.cls}">${st.label}</span></td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>`;
-    }
-
-    async function loadInventoryPage() {
-      const [iRes, inbRes] = await Promise.all([
-        fetch(`${API}/inventory`, { headers: authHeader() }),
-        fetch(`${API}/inbound`, { headers: authHeader() })
-      ]);
-      cachedInventory = iRes.ok ? await iRes.json() : [];
-      const inbounds = inbRes.ok ? await inbRes.json() : [];
-
-      const inCount  = cachedInventory.filter(i => stockStatus(i).key === 'in').length;
-      const lowCount = cachedInventory.filter(i => stockStatus(i).key === 'low').length;
-      const outCount = cachedInventory.filter(i => stockStatus(i).key === 'out').length;
-      document.getElementById('inv-total').textContent = cachedInventory.length;
-      document.getElementById('inv-in').textContent    = inCount;
-      document.getElementById('inv-low').textContent   = lowCount;
-      document.getElementById('inv-out').textContent   = outCount;
-
-      renderInventoryTable();
-
-      const inbWrap = document.getElementById('inboundTableWrap');
-      inbWrap.innerHTML = inbounds.length ? `
-        <table class="data-table">
-          <thead><tr><th>Ref</th><th>Expected</th><th>Method</th><th>Status</th><th>Notes</th></tr></thead>
-          <tbody>
-            ${inbounds.map(s => `<tr>
-              <td><strong>${esc(s.shipment_ref || '#' + s.id)}</strong></td>
-              <td>${formatDate(s.expected_date || s.created_at)}</td>
-              <td>${esc(s.delivery_method)}</td>
-              <td><span class="s-badge ${s.status === 'received' ? 'approved' : 'pending'}">${esc(s.status)}</span></td>
-              <td style="color:var(--text-muted);">${esc(s.notes || '—')}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>` : `<div class="empty-state"><p>No inbound shipments scheduled yet.</p></div>`;
-    }
-
-    function setInvFilter(f, btn) {
-      invFilter = f;
-      document.querySelectorAll('#page-inventory .filter-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      renderInventoryTable();
-    }
-
-    function renderInventoryTable() {
-      const q = (document.getElementById('invSearch')?.value || '').trim().toLowerCase();
-      const filtered = cachedInventory.filter(item => {
-        const st = stockStatus(item).key;
-        if (invFilter !== 'all' && st !== invFilter) return false;
-        if (q && !item.name.toLowerCase().includes(q) && !(item.sku || '').toLowerCase().includes(q)) return false;
-        return true;
-      });
-      document.getElementById('inventoryTableWrap').innerHTML = filtered.length
-        ? buildInventoryTableHTML(filtered)
-        : `<div class="empty-state"><p>No matching inventory items.</p></div>`;
-    }
-
-    async function loadOrdersPage() {
-      const res = await fetch(`${API}/orders/seller`, { headers: authHeader() });
-      cachedOrders = res.ok ? await res.json() : [];
-      renderSellerOrders();
-    }
-
-    function setOrdFilter(f, btn) {
-      ordFilter = f;
-      document.querySelectorAll('#page-orders .filter-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      renderSellerOrders();
-    }
-
-    function renderSellerOrders() {
-      const q = (document.getElementById('ordSearch')?.value || '').trim().toLowerCase();
-      const filtered = cachedOrders.filter(o => {
-        if (ordFilter !== 'all') {
-          if (ordFilter === 'packing' && !['packing','packed','confirmed'].includes(o.status)) return false;
-          else if (ordFilter === 'dispatched' && !['dispatched','in_transit'].includes(o.status)) return false;
-          else if (!['packing','dispatched'].includes(ordFilter) && o.status !== ordFilter) return false;
-        }
-        if (q && !String(o.id).includes(q) && !(o.customer_name || '').toLowerCase().includes(q) && !(o.product_name || '').toLowerCase().includes(q)) return false;
-        return true;
-      });
-      const wrap = document.getElementById('sellerOrdersWrap');
-      if (!filtered.length) {
-        wrap.innerHTML = `<div class="empty-state"><div class="e-icon">🚚</div><h3>No orders yet</h3><p>Create a fulfilment order or wait for customer orders.</p></div>`;
-        return;
+      if (recent.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">📦</div><h3>No products yet</h3><p>Add your first product to get started.</p></div>`;
+      } else {
+        container.innerHTML = recent.map(p => productCardHTML(p)).join('');
       }
-      wrap.innerHTML = `
-        <table class="data-table">
-          <thead>
-            <tr><th>Order</th><th>Product</th><th>Customer</th><th>Qty</th><th>Amount</th><th>Cost</th><th>Status</th><th>Actions</th></tr>
-          </thead>
-          <tbody>
-            ${filtered.map(o => {
-              const cost = (o.fulfilment_fee || 0) + (o.packaging_fee || 0) + (o.shipping_fee || 0);
-              return `<tr>
-                <td><strong>#${o.id}</strong><div style="font-size:0.72rem;color:var(--text-dim);">${formatDate(o.placed_at)}</div></td>
-                <td>${esc(o.product_name)}</td>
-                <td>${esc(o.customer_name || 'Customer')}</td>
-                <td>${o.quantity}</td>
-                <td><strong>₹${o.total_price}</strong></td>
-                <td style="color:var(--orange);font-weight:600;">₹${cost}</td>
-                <td>${orderBadge(o.status)}</td>
-                <td style="display:flex;gap:6px;">
-                  <button class="tbl-btn track" onclick="openTrackModal(${o.id})">🗺️ Track</button>
-                  ${o.status !== 'returned' ? `<button class="tbl-btn warn" onclick="openReturnModal(${o.id})">🔄 Return</button>` : ''}
-                </td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>`;
-    }
-
-    async function loadCostsPage() {
-      const [sRes, cRes, iRes] = await Promise.all([
-        fetch(`${API}/billing/summary`, { headers: authHeader() }),
-        fetch(`${API}/billing/charges`, { headers: authHeader() }),
-        fetch(`${API}/billing/invoices`, { headers: authHeader() })
-      ]);
-      const summary = sRes.ok ? await sRes.json() : { by_type: [], total_spend: 0, unpaid: 0 };
-      const charges = cRes.ok ? await cRes.json() : [];
-      const invoices = iRes.ok ? await iRes.json() : [];
-
-      document.getElementById('cost-total').textContent  = `₹${Math.round(summary.total_spend || 0)}`;
-      document.getElementById('cost-unpaid').textContent = `₹${Math.round(summary.unpaid || 0)}`;
-      document.getElementById('cost-count').textContent  = charges.length;
-
-      const byType = summary.by_type || [];
-      const maxT = Math.max(1, ...byType.map(b => b.total));
-      document.getElementById('costBreakdown').innerHTML = byType.length ? byType.map(b => `
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-          <span style="width:110px;font-size:0.82rem;text-transform:capitalize;color:var(--text-muted);">${esc(b.charge_type)}</span>
-          <div style="flex:1;height:10px;background:var(--border-2);border-radius:100px;overflow:hidden;">
-            <div style="width:${(b.total / maxT) * 100}%;height:100%;background:var(--orange);border-radius:100px;"></div>
-          </div>
-          <strong style="width:70px;text-align:right;font-size:0.84rem;">₹${Math.round(b.total)}</strong>
-        </div>`).join('') : `<p style="color:var(--text-dim);font-size:0.85rem;">No charges recorded yet. Charges appear automatically as orders are fulfilled.</p>`;
-
-      document.getElementById('chargesTableWrap').innerHTML = charges.length ? `
-        <table class="data-table">
-          <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Qty</th><th>Total</th></tr></thead>
-          <tbody>
-            ${charges.map(c => `<tr>
-              <td>${formatDate(c.created_at)}</td>
-              <td><span class="s-badge orange">${esc(c.charge_type)}</span></td>
-              <td>${esc(c.description || '—')}</td>
-              <td>${c.quantity}</td>
-              <td><strong>₹${c.total}</strong></td>
-            </tr>`).join('')}
-          </tbody>
-        </table>` : `<div class="empty-state"><p>No charges yet.</p></div>`;
-
-      document.getElementById('invoicesTableWrap').innerHTML = invoices.length ? `
-        <table class="data-table">
-          <thead><tr><th>Invoice #</th><th>Period</th><th>Total</th><th>Status</th><th>Due Date</th></tr></thead>
-          <tbody>
-            ${invoices.map(i => `<tr>
-              <td><strong>${esc(i.invoice_number)}</strong></td>
-              <td>${esc(i.billing_period)}</td>
-              <td><strong>₹${i.total}</strong></td>
-              <td><span class="s-badge ${i.status === 'paid' ? 'approved' : 'pending'}">${esc(i.status)}</span></td>
-              <td>${formatDate(i.due_date)}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>` : `<div class="empty-state"><p>No invoices generated yet.</p></div>`;
     }
 
     async function loadAllProducts() {
       const res = await fetch(`${API}/products/seller`, { headers: authHeader() });
       const products = await res.json();
-      cachedProducts = products;
       const container = document.getElementById('allProducts');
-      container.innerHTML = products.length
-        ? products.map(p => productCardHTML(p)).join('')
-        : `<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">📭</div><h3>No products yet</h3><p>Click "Add Product" to submit your first product.</p></div>`;
+      if (products.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">📭</div><h3>No products yet</h3><p>Click "Add Product" to submit your first product.</p></div>`;
+      } else {
+        container.innerHTML = products.map(p => productCardHTML(p)).join('');
+      }
     }
 
     async function submitProduct() {
       const name     = document.getElementById('addName').value.trim();
-      const sku      = document.getElementById('addSku').value.trim();
       const category = document.getElementById('addCategory').value;
       const desc     = document.getElementById('addDesc').value.trim();
       const price    = document.getElementById('addPrice').value;
@@ -1351,7 +583,6 @@
 
       const fd = new FormData();
       fd.append('name', name);
-      if (sku) fd.append('sku', sku);
       fd.append('category', category);
       fd.append('description', desc);
       fd.append('seller_price', price);
@@ -1362,8 +593,8 @@
         const res  = await fetch(`${API}/products`, { method: 'POST', headers: authHeader(), body: fd });
         const data = await res.json();
         if (!res.ok) { errEl.textContent = data.error || 'Failed to submit'; errEl.classList.add('show'); return; }
+        // Reset form
         document.getElementById('addName').value  = '';
-        document.getElementById('addSku').value   = '';
         document.getElementById('addDesc').value  = '';
         document.getElementById('addPrice').value = '';
         document.getElementById('addImage').value = '';
@@ -1371,172 +602,6 @@
         showPage('products');
       } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
       finally { btn.disabled = false; btn.textContent = 'Submit for Review →'; }
-    }
-
-    async function openCreateOrderModal() {
-      const res = await fetch(`${API}/products/seller`, { headers: authHeader() });
-      const products = (await res.json()).filter(p => p.status === 'approved');
-      const sel = document.getElementById('coProduct');
-      document.getElementById('coError').classList.remove('show');
-      if (!products.length) {
-        sel.innerHTML = `<option value="">No approved products yet</option>`;
-      } else {
-        sel.innerHTML = products.map(p => `<option value="${p.id}">${esc(p.name)} (₹${p.admin_price || p.seller_price})</option>`).join('');
-      }
-      document.getElementById('createOrderModal').classList.add('open');
-    }
-
-    async function submitSellerOrder() {
-      const product_id = document.getElementById('coProduct').value;
-      const quantity = document.getElementById('coQty').value;
-      const packaging_type = document.getElementById('coPkg').value;
-      const recipient_name = document.getElementById('coName').value.trim();
-      const recipient_phone = document.getElementById('coPhone').value.trim();
-      const address = document.getElementById('coAddress').value.trim();
-      const errEl = document.getElementById('coError');
-      const btn = document.getElementById('coBtn');
-      errEl.classList.remove('show');
-      if (!product_id || !recipient_name || !address) {
-        errEl.textContent = 'Please select an approved product and enter customer name & address';
-        errEl.classList.add('show');
-        return;
-      }
-      btn.disabled = true; btn.textContent = 'Creating…';
-      try {
-        const res = await fetch(`${API}/orders`, {
-          method: 'POST',
-          headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ product_id, quantity, packaging_type, recipient_name, recipient_phone, address })
-        });
-        const d = await res.json();
-        if (!res.ok) { errEl.textContent = d.error || 'Failed'; errEl.classList.add('show'); return; }
-        closeModal('createOrderModal');
-        document.getElementById('coName').value = '';
-        document.getElementById('coPhone').value = '';
-        document.getElementById('coAddress').value = '';
-        showPage('orders');
-      } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
-      finally { btn.disabled = false; btn.textContent = 'Dispatch to Hub →'; }
-    }
-
-    async function openInboundModal() {
-      const res = await fetch(`${API}/products/seller`, { headers: authHeader() });
-      const products = (await res.json()).filter(p => p.status === 'approved');
-      const sel = document.getElementById('inbProduct');
-      document.getElementById('inbError').classList.remove('show');
-      sel.innerHTML = products.length
-        ? products.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.sku)})</option>`).join('')
-        : `<option value="">No approved products yet</option>`;
-      document.getElementById('inboundModal').classList.add('open');
-    }
-
-    async function submitInbound() {
-      const product_id = document.getElementById('inbProduct').value;
-      const qty_expected = parseInt(document.getElementById('inbQty').value) || 1;
-      const delivery_method = document.getElementById('inbMethod').value;
-      const expected_date = document.getElementById('inbDate').value;
-      const notes = document.getElementById('inbNotes').value.trim();
-      const errEl = document.getElementById('inbError');
-      const btn = document.getElementById('inbBtn');
-      errEl.classList.remove('show');
-      if (!product_id) { errEl.textContent = 'Select an approved product first'; errEl.classList.add('show'); return; }
-      btn.disabled = true; btn.textContent = 'Scheduling…';
-      try {
-        const res = await fetch(`${API}/inbound`, {
-          method: 'POST',
-          headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ delivery_method, expected_date, notes, items: [{ product_id, qty_expected }] })
-        });
-        const d = await res.json();
-        if (!res.ok) { errEl.textContent = d.error || 'Failed'; errEl.classList.add('show'); return; }
-        closeModal('inboundModal');
-        showPage('inventory');
-      } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
-      finally { btn.disabled = false; btn.textContent = 'Schedule Shipment →'; }
-    }
-
-    async function openTrackModal(orderId) {
-      const body = document.getElementById('trackModalBody');
-      body.innerHTML = `<p style="color:var(--text-dim);">Loading tracking…</p>`;
-      document.getElementById('trackModal').classList.add('open');
-      const res = await fetch(`${API}/orders/${orderId}`, { headers: authHeader() });
-      const o = await res.json();
-      if (!res.ok) { body.innerHTML = `<p style="color:var(--red);">${esc(o.error || 'Unable to load order')}</p>`; return; }
-
-      const placed = new Date(o.placed_at || Date.now());
-      const eta = new Date(placed.getTime() + 3 * 86400000).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
-      const steps = [
-        { key: 'placed', title: 'Placed', desc: "We've received your order." },
-        { key: 'confirmed', title: 'Confirmed', desc: 'Order verified at ShipNest hub.' },
-        { key: 'packing', title: 'Processing', desc: 'Your order is being picked & packed.' },
-        { key: 'packed', title: 'Packed & Labelled', desc: 'Quality checked with courier label.' },
-        { key: 'dispatched', title: 'Order Shipped', desc: 'Handed over to courier partner.' },
-        { key: 'in_transit', title: 'In Transit', desc: 'Your order is on the way.' },
-        { key: 'delivered', title: 'Delivered', desc: 'Delivered to customer.' }
-      ];
-      if (o.status === 'returned') {
-        steps.push({ key: 'returned', title: 'Return Requested', desc: 'Return initiated & routed to hub.' });
-      }
-      const curIdx = Math.max(0, steps.findIndex(s => s.key === o.status));
-
-      body.innerHTML = `
-        <h2 style="margin-bottom:4px;">Track order #${o.id}</h2>
-        <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">${formatDate(o.placed_at)} · ${esc(o.product_name)}</div>
-        <div class="track-cards-row">
-          <div class="track-mini-card green">
-            <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:4px;">Status</div>
-            <div style="font-weight:700;color:var(--green);">${esc(steps[curIdx]?.title || o.status)}</div>
-          </div>
-          <div class="track-mini-card blue">
-            <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:4px;">Estimated delivery date</div>
-            <div style="font-weight:700;color:#93C5FD;">${eta}</div>
-          </div>
-        </div>
-        ${o.tracking_note ? `<div style="font-size:0.8rem;color:var(--orange);background:var(--orange-dim);padding:8px 12px;border-radius:8px;margin-bottom:16px;">📌 ${esc(o.tracking_note)}</div>` : ''}
-        <div style="font-weight:700;font-size:0.88rem;margin-bottom:14px;">Tracking details</div>
-        <div class="tl-list">
-          ${steps.map((s, i) => {
-            const cls = i < curIdx ? 'done' : i === curIdx ? 'current' : '';
-            return `<div class="tl-row ${cls}">
-              <div class="tl-dot">${i <= curIdx ? '✓' : ''}</div>
-              <div>
-                <div style="font-size:0.86rem;font-weight:700;color:${i <= curIdx ? 'var(--text)' : 'var(--text-dim)'};">${s.title}</div>
-                <div style="font-size:0.78rem;color:var(--text-dim);">${s.desc}</div>
-              </div>
-            </div>`;
-          }).join('')}
-        </div>`;
-    }
-
-    function openReturnModal(orderId) {
-      document.getElementById('retOrderId').value = orderId;
-      document.getElementById('retReason').value = '';
-      document.getElementById('retTracking').value = '';
-      document.getElementById('retError').classList.remove('show');
-      document.getElementById('returnModal').classList.add('open');
-    }
-
-    async function submitReturn() {
-      const order_id = document.getElementById('retOrderId').value;
-      const reason = document.getElementById('retReason').value.trim();
-      const return_tracking = document.getElementById('retTracking').value.trim();
-      const errEl = document.getElementById('retError');
-      const btn = document.getElementById('retBtn');
-      errEl.classList.remove('show');
-      if (!reason) { errEl.textContent = 'Please enter a return reason'; errEl.classList.add('show'); return; }
-      btn.disabled = true; btn.textContent = 'Logging…';
-      try {
-        const res = await fetch(`${API}/returns`, {
-          method: 'POST',
-          headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order_id, reason, return_tracking })
-        });
-        const d = await res.json();
-        if (!res.ok) { errEl.textContent = d.error || 'Failed'; errEl.classList.add('show'); return; }
-        closeModal('returnModal');
-        loadOrdersPage();
-      } catch { errEl.textContent = 'Server error'; errEl.classList.add('show'); }
-      finally { btn.disabled = false; btn.textContent = 'Log Return →'; }
     }
 
     async function openEditModal(id) {
@@ -1598,6 +663,7 @@
 
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+    // Initial load
     loadOverview();
   </script>
 </body>
