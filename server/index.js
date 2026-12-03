@@ -86,6 +86,11 @@ app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'index.html'));
 });
 
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
+});
+
 if (!process.env.VERCEL && require.main === module) {
   const PORT = process.env.PORT || 3001;
   app.listen(PORT, () => {

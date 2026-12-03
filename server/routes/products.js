@@ -33,7 +33,7 @@ const upload = multer({
 router.get('/', (req, res) => {
   const { category, search } = req.query;
   let sql = `
-    SELECT p.*, u.name as seller_name, u.store_name
+    SELECT p.*, u.name as seller_name, u.brand_name as store_name
     FROM products p
     JOIN users u ON p.seller_id = u.id
     WHERE p.status = 'approved'
@@ -57,7 +57,7 @@ router.get('/seller', auth, (req, res) => {
 router.get('/admin', auth, adminOnly, (req, res) => {
   const { status } = req.query;
   let sql = `
-    SELECT p.*, u.name as seller_name, u.store_name, u.email as seller_email
+    SELECT p.*, u.name as seller_name, u.brand_name as store_name, u.email as seller_email
     FROM products p
     JOIN users u ON p.seller_id = u.id
   `;
@@ -70,7 +70,7 @@ router.get('/admin', auth, adminOnly, (req, res) => {
 // ── GET /api/products/:id ──────────────────────
 router.get('/:id', (req, res) => {
   const p = db.prepare(`
-    SELECT p.*, u.name as seller_name, u.store_name
+    SELECT p.*, u.name as seller_name, u.brand_name as store_name
     FROM products p JOIN users u ON p.seller_id = u.id
     WHERE p.id = ?
   `).get(req.params.id);
@@ -90,10 +90,11 @@ router.post('/', auth, upload.single('image'), (req, res) => {
     return res.status(400).json({ error: 'Invalid price' });
 
   const image = req.file ? req.file.filename : null;
+  const sku = (req.body.sku && req.body.sku.trim()) || `SKU-${Date.now().toString(36).toUpperCase()}`;
 
   const result = db.prepare(
-    'INSERT INTO products (seller_id, name, description, category, seller_price, image) VALUES (?, ?, ?, ?, ?, ?)'
-  ).run(req.user.id, name, description || '', category || 'Other', price, image);
+    'INSERT INTO products (seller_id, name, sku, description, category, seller_price, image) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  ).run(req.user.id, name, sku, description || '', category || 'Other', price, image);
 
   res.status(201).json({ id: result.lastInsertRowid, message: 'Product submitted for review' });
 });

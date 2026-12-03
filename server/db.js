@@ -6,7 +6,11 @@ const dataDir = process.env.DATA_DIR || (process.env.VERCEL ? '/tmp/shipnest-dat
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
 const db = new Database(path.join(dataDir, 'shipnest.db'));
-db.pragma('journal_mode = WAL');
+try {
+  db.pragma('journal_mode = WAL');
+} catch {
+  // Fallback if environment filesystem does not support WAL mode
+}
 
 db.exec(`
   -- ── Users ──────────────────────────────────────

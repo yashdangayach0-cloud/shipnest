@@ -7,6 +7,11 @@ const { auth } = require('../middleware/auth');
 const router = express.Router();
 
 function makeToken(user) {
+  if (!process.env.JWT_SECRET) {
+    const err = new Error('Server configuration error: JWT_SECRET is not set');
+    err.status = 500;
+    throw err;
+  }
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role, name: user.name },
     process.env.JWT_SECRET,
