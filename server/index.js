@@ -61,8 +61,28 @@ const dataDir = process.env.DATA_DIR || (process.env.VERCEL ? '/tmp/shipnest-dat
 const uploadsDir = path.join(dataDir, 'uploads');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/uploads', express.static(uploadsDir));
-app.use(express.static(path.join(__dirname, '..')));
+
+const rootDir = path.join(__dirname, '..');
+const staticFiles = {
+  '/': path.join(__dirname, '..', 'index.html'),
+  '/index.html': path.join(__dirname, '..', 'index.html'),
+  '/admin.html': path.join(__dirname, '..', 'admin.html'),
+  '/customer.html': path.join(__dirname, '..', 'customer.html'),
+  '/login.html': path.join(__dirname, '..', 'login.html'),
+  '/seller.html': path.join(__dirname, '..', 'seller.html'),
+  '/css/style.css': path.join(__dirname, '..', 'css', 'style.css'),
+  '/js/main.js': path.join(__dirname, '..', 'js', 'main.js'),
+  '/js/feedback.js': path.join(__dirname, '..', 'js', 'feedback.js'),
+  '/assets/shipnest-logo.jpg': path.join(__dirname, '..', 'assets', 'shipnest-logo.jpg'),
+};
+
+Object.entries(staticFiles).forEach(([route, filePath]) => {
+  app.get(route, (req, res) => res.sendFile(filePath));
+});
+
+app.use(express.static(rootDir));
 app.get('/{*splat}', (req, res) => {
+  if (path.extname(req.path)) return res.status(404).send('Not found');
   res.sendFile(path.join(__dirname, '..', 'index.html'));
 });
 
