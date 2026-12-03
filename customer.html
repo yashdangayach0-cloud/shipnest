@@ -449,12 +449,35 @@
     }
 
     // ── Tracking ───────────────────────────────
-    const STEPS = ['placed','confirmed','packing','packed','dispatched','in_transit','delivered'];
+    const TRACK_STEPS = [
+      { key: 'placed', title: 'Placed', desc: "We've received your order." },
+      { key: 'confirmed', title: 'Confirmed', desc: 'Order verified at ShipNest hub.' },
+      { key: 'packing', title: 'Processing', desc: 'Your order is being picked & packed.' },
+      { key: 'packed', title: 'Packed & Labelled', desc: 'Quality checked with shipping label.' },
+      { key: 'dispatched', title: 'Order Shipped', desc: 'Handed over to courier partner.' },
+      { key: 'in_transit', title: 'In Transit', desc: 'Your order is on the way.' },
+      { key: 'delivered', title: 'Delivered 🎉', desc: 'Delivered to your address.' }
+    ];
 
     function showTrackById(id) {
       document.getElementById('trackInput').value = id;
       showPage('track');
       trackOrder();
+    }
+
+    async function requestCustomerReturn(orderId) {
+      const reason = prompt('Please enter the reason for your return:');
+      if (!reason || !reason.trim()) return;
+      try {
+        const res = await fetch(`${API}/returns`, {
+          method: 'POST',
+          headers: { ...auth(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order_id: orderId, reason: reason.trim() })
+        });
+        const d = await res.json();
+        if (!res.ok) { alert(d.error || 'Could not request return'); return; }
+        trackOrder();
+      } catch { alert('Server error'); }
     }
 
     async function trackOrder() {
@@ -467,29 +490,47 @@
         const o   = await res.json();
         if (!res.ok) { c.innerHTML=`<p style="color:var(--red);font-size:0.84rem;">${o.error}</p>`; return; }
         const img = o.product_image
-          ? `<img src="/uploads/products/${o.product_image}" style="width:70px;height:70px;border-radius:10px;object-fit:cover;" onerror="this.style.display='none'"/>`
-          : `<div style="width:70px;height:70px;border-radius:10px;background:var(--bg-card-2);display:flex;align-items:center;justify-content:center;font-size:2rem;">📦</div>`;
+          ? `<img src="/uploads/products/${o.product_image}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;" onerror="this.style.display='none'"/>`
+          : `<div style="width:64px;height:64px;border-radius:10px;background:var(--bg-card-2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">📦</div>`;
         const isReturn = o.status === 'returned';
-        const steps = isReturn ? [...STEPS, 'returned'] : STEPS;
-        const curIdx = steps.indexOf(o.status);
+        const steps = isReturn ? [...TRACK_STEPS, { key: 'returned', title: 'Return Requested', desc: 'Return initiated & routed back to hub.' }] : TRACK_STEPS;
+        const curIdx = Math.max(0, steps.findIndex(s => s.key === o.status));
+        const placed = new Date(o.placed_at || Date.now());
+        const eta = new Date(placed.getTime() + 3 * 86400000).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
         const timeline = steps.map((s,i) => {
           const cls = i < curIdx ? 'done' : i === curIdx ? 'current' : '';
-          const labels = { placed:'Order Placed',confirmed:'Confirmed',packing:'Packing',packed:'Packed & Labelled',dispatched:'Dispatched',in_transit:'In Transit',delivered:'Delivered 🎉',returned:'Returned' };
-          return `<div class="tl-step"><div class="tl-dot ${cls}">${i <= curIdx ? '✓' : ''}</div><div class="tl-label ${cls}">${labels[s]||s}</div></div>`;
+          return `<div class="tl-step" style="align-items:flex-start;">
+            <div class="tl-dot ${cls}">${i <= curIdx ? '✓' : ''}</div>
+            <div>
+              <div class="tl-label ${cls}">${s.title}</div>
+              <div style="font-size:0.75rem;color:var(--text-dim);">${s.desc}</div>
+            </div>
+          </div>`;
         }).join('');
         c.innerHTML = `
-          <div style="background:var(--bg-card);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:24px;max-width:520px;">
-            <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:20px;">
+          <div style="background:var(--bg-card);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:24px;max-width:540px;">
+            <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px;">
               ${img}
               <div>
-                <div style="font-weight:700;font-size:1rem;margin-bottom:4px;">${o.product_name}</div>
-                <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:8px;">Order #${o.id} · Qty ${o.quantity} · ₹${o.total_price}</div>
-                ${statusBadge(o.status)}
+                <div style="font-weight:800;font-size:1.1rem;">Track order #${o.id}</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);">${formatDate(o.placed_at)} · ${o.product_name} (Qty ${o.quantity})</div>
               </div>
             </div>
-            <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:6px;">📍 Delivering to: ${o.address}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+              <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:12px;padding:12px;">
+                <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:4px;">Status</div>
+                <div style="font-weight:700;color:var(--green);">${steps[curIdx]?.title || o.status}</div>
+              </div>
+              <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);border-radius:12px;padding:12px;">
+                <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:4px;">Estimated delivery date</div>
+                <div style="font-weight:700;color:#93C5FD;">${eta}</div>
+              </div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:8px;">📍 Delivering to: ${o.address}</div>
             ${o.tracking_note ? `<div style="font-size:0.82rem;color:var(--orange);margin-bottom:14px;background:var(--orange-dim);padding:8px 12px;border-radius:8px;">📌 ${o.tracking_note}</div>` : ''}
+            <div style="font-size:0.86rem;font-weight:700;margin:14px 0 8px;">Tracking details</div>
             <div class="timeline">${timeline}</div>
+            ${o.status === 'delivered' ? `<button onclick="requestCustomerReturn(${o.id})" class="btn btn--ghost" style="margin-top:16px;font-size:0.82rem;">🔄 Request Return</button>` : ''}
           </div>`;
       } catch { c.innerHTML=`<p style="color:var(--red);font-size:0.84rem;">Server error</p>`; }
     }

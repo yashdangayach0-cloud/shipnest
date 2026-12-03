@@ -11,24 +11,30 @@ router.post('/', auth, (req, res) => {
   const { order_id, reason, return_tracking } = req.body;
   if (!order_id) return res.status(400).json({ error: 'order_id required' });
 
-  const order = db.prepare('SELECT * FROM orders WHERE id=?').get(order_id);
+  const order = db.prepare('SELECT o.*, p.seller_id as product_seller_id FROM orders o JOIN products p ON o.product_id = p.id WHERE o.id=?').get(order_id);
   if (!order) return res.status(404).json({ error: 'Order not found' });
 
-  const seller_id = req.user.role === 'admin' ? order.seller_id : req.user.id;
+  if (req.user.role === 'customer' && order.customer_id !== req.user.id)
+    return res.status(403).json({ error: 'Not your order' });
+
+  const seller_id = order.seller_id || order.product_seller_id || req.user.id;
 
   const result = db.prepare(`
     INSERT INTO returns (order_id, seller_id, reason, return_tracking)
     VALUES (?,?,?,?)
   `).run(order_id, seller_id, reason || null, return_tracking || null);
 
-  res.status(201).json({ id: result.lastInsertRowid, message: 'Return created' });
+  db.prepare(`UPDATE orders SET status='returned', tracking_note=?, updated_at=datetime('now') WHERE id=?`)
+    .run(reason ? `Return requested: ${reason}` : 'Return requested', order_id);
+
+  res.status(201).json({ id: result.lastInsertRowid, message: 'Return requested' });
 });
 
 // ── GET /api/returns ───────────────────────────
 router.get('/', auth, (req, res) => {
   const isAdmin = req.user.role === 'admin';
   let sql = `
-    SELECT r.*, o.product_id, o.quantity, o.total_price, o.address,
+    SELECT r.*, o.product_id, o.quantity, o.total_price, o.address, o.customer_id,
            p.name as product_name, p.sku,
            u.brand_name as seller_brand
     FROM returns r
@@ -37,7 +43,8 @@ router.get('/', auth, (req, res) => {
     JOIN users    u ON r.seller_id  = u.id
   `;
   const params = [];
-  if (!isAdmin) { sql += ' WHERE r.seller_id = ?'; params.push(req.user.id); }
+  if (req.user.role === 'customer') { sql += ' WHERE o.customer_id = ?'; params.push(req.user.id); }
+  else if (!isAdmin) { sql += ' WHERE r.seller_id = ?'; params.push(req.user.id); }
   sql += ' ORDER BY r.created_at DESC';
   res.json(db.prepare(sql).all(...params));
 });
