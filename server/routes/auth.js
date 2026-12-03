@@ -3,18 +3,14 @@ const bcrypt  = require('bcryptjs');
 const jwt     = require('jsonwebtoken');
 const db      = require('../db');
 const { auth } = require('../middleware/auth');
+const { JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD } = require('../config');
 
 const router = express.Router();
 
 function makeToken(user) {
-  if (!process.env.JWT_SECRET) {
-    const err = new Error('Server configuration error: JWT_SECRET is not set');
-    err.status = 500;
-    throw err;
-  }
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role, name: user.name },
-    process.env.JWT_SECRET,
+    JWT_SECRET,
     { expiresIn: '7d' }
   );
 }
@@ -66,7 +62,7 @@ router.post('/login', (req, res) => {
   if (!email || !password)
     return res.status(400).json({ error: 'Email and password are required' });
 
-  if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
+  if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
     const user = { id: 0, email, role: 'admin', name: 'Admin' };
     return res.json({ token: makeToken(user), user });
   }

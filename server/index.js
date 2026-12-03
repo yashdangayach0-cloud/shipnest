@@ -3,6 +3,7 @@ const fs      = require('fs');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors    = require('cors');
+const { JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD } = require('./config');
 
 const app = express();
 
@@ -27,7 +28,7 @@ app.get('/api/sellers', (req, res) => {
   const header = req.headers['authorization'];
   if (!header) return res.status(401).json({ error: 'No token' });
   try {
-    const user = jwt.verify(header.replace('Bearer ',''), process.env.JWT_SECRET);
+    const user = jwt.verify(header.replace('Bearer ',''), JWT_SECRET);
     if (user.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
     const { status } = req.query;
     let sql = "SELECT id,name,email,phone,brand_name,business_category,onboarding_status,plan,plan_status,free_orders_used,created_at FROM users WHERE role='seller'";
@@ -44,7 +45,7 @@ app.patch('/api/sellers/:id/status', (req, res) => {
   const header = req.headers['authorization'];
   if (!header) return res.status(401).json({ error: 'No token' });
   try {
-    const user = jwt.verify(header.replace('Bearer ',''), process.env.JWT_SECRET);
+    const user = jwt.verify(header.replace('Bearer ',''), JWT_SECRET);
     if (user.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
     const { onboarding_status, onboarding_note, plan } = req.body;
     db.prepare('UPDATE users SET onboarding_status=?, onboarding_note=?, plan=? WHERE id=?')
@@ -95,7 +96,7 @@ if (!process.env.VERCEL && require.main === module) {
   const PORT = process.env.PORT || 3001;
   app.listen(PORT, () => {
     console.log(`\n🚀 ShipNest server  →  http://localhost:${PORT}`);
-    console.log(`   Admin  →  ${process.env.ADMIN_EMAIL} / ${process.env.ADMIN_PASSWORD}\n`);
+    console.log(`   Admin  →  ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}\n`);
   });
 }
 
