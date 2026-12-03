@@ -57,7 +57,8 @@ app.patch('/api/sellers/:id/status', (req, res) => {
 app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date() }));
 
 // ── Static ─────────────────────────────────────
-const uploadsDir = path.join(process.env.DATA_DIR || __dirname, 'uploads');
+const dataDir = process.env.DATA_DIR || (process.env.VERCEL ? '/tmp/shipnest-data' : __dirname);
+const uploadsDir = path.join(dataDir, 'uploads');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/uploads', express.static(uploadsDir));
 app.use(express.static(path.join(__dirname, '..')));
@@ -65,8 +66,12 @@ app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'index.html'));
 });
 
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-  console.log(`\n🚀 ShipNest server  →  http://localhost:${PORT}`);
-  console.log(`   Admin  →  ${process.env.ADMIN_EMAIL} / ${process.env.ADMIN_PASSWORD}\n`);
-});
+if (!process.env.VERCEL && require.main === module) {
+  const PORT = process.env.PORT || 3001;
+  app.listen(PORT, () => {
+    console.log(`\n🚀 ShipNest server  →  http://localhost:${PORT}`);
+    console.log(`   Admin  →  ${process.env.ADMIN_EMAIL} / ${process.env.ADMIN_PASSWORD}\n`);
+  });
+}
+
+module.exports = app;

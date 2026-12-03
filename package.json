@@ -8,6 +8,16 @@
   },
   "scripts": {
     "build": "npm install --prefix server",
+    "vercel-build": "rm -rf public && mkdir -p public && cp index.html admin.html customer.html login.html seller.html public/ && cp -R css js assets public/",
     "start": "node server/index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0"
   }
 }

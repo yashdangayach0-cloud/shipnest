@@ -10,7 +10,7 @@ const router = express.Router();
 // ── Multer config ──────────────────────────────
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const baseDir = process.env.DATA_DIR || path.join(__dirname, '..');
+    const baseDir = process.env.DATA_DIR || (process.env.VERCEL ? '/tmp/shipnest-data' : path.join(__dirname, '..'));
     const dir = path.join(baseDir, 'uploads/products');
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
